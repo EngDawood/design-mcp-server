@@ -57,6 +57,15 @@ SOFTWARE.
   Provider seam's `registerTools` escape hatch in
   `src/providers/storyset.ts`.
 
+## OpenMoji — bundled emoji index (CC BY-SA 4.0)
+
+- Source: https://openmoji.org/ — npm package `openmoji` 17.0.0
+- License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- What came from it: `src/providers/openmoji-index.json` is derived from
+  the package's `data/openmoji.json` — code, name, tags and group of each
+  emoji, without skin-tone variants — and stays under CC BY-SA 4.0. The
+  SVG files are not bundled; results link to them on a CDN.
+
 ## The previous design-mcp-server root (owner's own code)
 
 The Wikimedia Commons provider core (`src/providers/wikimedia-core.ts`)

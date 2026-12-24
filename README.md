@@ -37,7 +37,7 @@ src/
     registry.ts          createProviders(config) — the one list; one entry per provider
     iconify.ts           Iconify (from asset-finder-mcp)
     svgrepo.ts           SVG Repo (from asset-finder-mcp) — EXPERIMENTAL, see below
-    openmoji.ts          OpenMoji (from asset-finder-mcp)
+    openmoji.ts          OpenMoji adapter → openmoji-core.ts (bundled index of a pinned release)
     wikimedia.ts         Wikimedia Commons adapter → wikimedia-core.ts (MediaWiki API)
     flaticon.ts          Flaticon adapter → flaticon-core.ts (API v3 auth + downloads)
     storyset.ts          Storyset adapter → storyset-core.ts (scraping + SVG helpers)
@@ -111,6 +111,7 @@ bun install
 bun test              # full suite
 bun run typecheck     # tsc --noEmit
 bun run dev           # wrangler dev (local Worker)
+bun run build:openmoji  # regenerate the bundled emoji index after bumping its version
 ```
 
 ## Deploy
