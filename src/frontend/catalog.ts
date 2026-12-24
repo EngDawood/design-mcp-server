@@ -91,12 +91,12 @@ export const TOOLS: ToolDoc[] = [
     name: "suggest_asset",
     group: "cross-provider",
     description:
-      "Smart asset suggestion — describe what you need in natural language and get the best matching assets across all sources (icons, logos, stock photos, vectors, emoji). The tool automatically picks the right provider(s) based on your description. Use this when you're not sure which specific asset type to search for.",
+      "Smart asset suggestion — describe what you need in natural language and get matching assets across all sources (icons, logos, stock photos, vectors, emoji, illustrations). Picks the provider(s) from your wording and simplifies the search until something matches. Use this when you're not sure which specific asset type to search for.",
     params: [
       { name: "description", type: "string", required: true, description: "Natural language description of what you need, e.g. 'modern minimalist icon for a settings menu in blue'" },
       { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 5)" },
       { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
-      { name: "preferred_type", type: "string", required: false, description: "Preferred asset type: icon, logo, stock-photo, vector, emoji. If not specified, all relevant types are searched." },
+      { name: "preferred_type", type: "string (enum)", required: false, description: "Asset type to search: icon, logo, stock-photo, vector, emoji, illustration. If omitted, it is read from the description; if the description names none, every type except logo is searched." },
     ],
     example: '{ "description": "minimalist icon for a settings menu", "preferred_type": "icon" }',
   },

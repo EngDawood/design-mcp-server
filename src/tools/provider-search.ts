@@ -9,9 +9,19 @@
  */
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import type { LicenseType, Provider, SearchResult } from "../types.js";
+import type { AssetType, LicenseType, Provider, SearchResult } from "../types.js";
 import { filterByLicense } from "../utils/license-filter.js";
 import { formatSearchResultsForAI } from "../utils/normalize.js";
+
+/** Which providers can answer for each asset type. */
+export const PROVIDERS_BY_TYPE: Record<AssetType, string[]> = {
+  icon: ["iconify", "flaticon", "flaticon-web"],
+  logo: ["logo-dev"],
+  "stock-photo": ["pexels", "unsplash", "pixabay"],
+  vector: ["wikimedia", "svgrepo"],
+  emoji: ["openmoji"],
+  illustration: ["storyset", "wikimedia", "svgrepo"],
+};
 
 const MAX_LIMIT = 100;
 
@@ -49,6 +59,8 @@ export const licenseSchema = z
 
 export interface ProviderSearch {
   query: string;
+  /** Wordings to try, in order, for a provider the query finds nothing in. */
+  fallbacks?: string[];
   limit: number;
   license?: LicenseType;
   color?: string;
@@ -63,28 +75,35 @@ export interface ProviderSearchOutcome {
 
 export async function searchProviders(
   providers: Provider[],
-  { query, limit, license, color }: ProviderSearch,
+  search: ProviderSearch,
 ): Promise<ProviderSearchOutcome> {
-  const settled = await Promise.allSettled(
-    providers.map((p) => p.search({ query, limit, ...(color ? { color } : {}) })),
-  );
+  const settled = await Promise.allSettled(providers.map((p) => searchOne(p, search)));
 
   const outcome: ProviderSearchOutcome = { results: [], failures: [] };
   settled.forEach((s, i) => {
-    if (s.status === "rejected") {
-      outcome.failures.push(providerFailure(providers[i]!, s.reason));
-      return;
-    }
-    const matching = filterByLicense(s.value.assets, license);
-    if (matching.length === 0) return;
-    outcome.results.push({
-      ...s.value,
-      // The source's own total counts matches the license filter removed.
-      total: license ? matching.length : s.value.total,
-      assets: matching.slice(0, limit),
-    });
+    if (s.status === "rejected") outcome.failures.push(providerFailure(providers[i]!, s.reason));
+    else if (s.value) outcome.results.push(s.value);
   });
   return outcome;
+}
+
+/** The first wording with matches left after the license filter, or null. */
+async function searchOne(
+  provider: Provider,
+  { query, fallbacks = [], limit, license, color }: ProviderSearch,
+): Promise<SearchResult | null> {
+  for (const wording of [query, ...fallbacks]) {
+    const result = await provider.search({ query: wording, limit, ...(color ? { color } : {}) });
+    const matching = filterByLicense(result.assets, license);
+    if (matching.length === 0) continue;
+    return {
+      ...result,
+      // The source's own total counts matches the license filter removed.
+      total: license ? matching.length : result.total,
+      assets: matching.slice(0, limit),
+    };
+  }
+  return null;
 }
 
 export function providerFailure(provider: Provider, reason: unknown): string {
@@ -98,13 +117,13 @@ export function providerFailure(provider: Provider, reason: unknown): string {
  */
 export function searchResponse(
   { results, failures }: ProviderSearchOutcome,
-  opts: { empty: string; header?: string; searched: number },
+  opts: { empty: string; header?: string; searched: number; notes?: string[] },
 ): CallToolResult {
   const sections = results.map(formatSearchResultsForAI);
   if (sections.length === 0) sections.push(opts.empty);
   else if (opts.header) sections[0] = `${opts.header}\n\n${sections[0]}`;
   return {
-    content: [{ type: "text", text: [...sections, ...failures].join("\n\n---\n\n") }],
+    content: [{ type: "text", text: [...sections, ...(opts.notes ?? []), ...failures].join("\n\n---\n\n") }],
     ...(failures.length > 0 && failures.length === opts.searched ? { isError: true } : {}),
   };
 }

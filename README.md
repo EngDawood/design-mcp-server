@@ -31,6 +31,7 @@ src/
     provider-search.ts   searchProviders — parallel search, license filter, limit, failure reporting
     search-tools.ts      search_icons, search_logos, search_stock_photos, search_vectors, search_emoji
     suggest-asset.ts     suggest_asset — natural-language search across providers
+    suggest-plan.ts      planSuggestion — sentence → asset types + wordings to try
     get-asset.ts         get_asset — resolve "<provider>:<id>" to full details
     list-providers.ts    list_providers — every provider + availability + notes
   providers/

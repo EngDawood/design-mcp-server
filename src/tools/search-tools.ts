@@ -8,6 +8,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Provider } from "../types.js";
 import {
+  PROVIDERS_BY_TYPE,
   licenseSchema,
   limitSchema,
   querySchema,
@@ -47,7 +48,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
       license: licenseSchema,
     },
     (search) =>
-      run(["iconify", "flaticon", "flaticon-web"], search, {
+      run(PROVIDERS_BY_TYPE.icon, search, {
         kind: "icon",
         unavailable: "No icon providers available.",
       }),
@@ -61,7 +62,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
       limit: limitSchema(5),
     },
     (search) =>
-      run(["logo-dev"], search, {
+      run(PROVIDERS_BY_TYPE.logo, search, {
         kind: "logo",
         unavailable:
           "Logo provider not available. Set LOGO_DEV_TOKEN environment variable to enable brand logo search. Get a free token at https://logo.dev",
@@ -78,7 +79,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
       license: licenseSchema,
     },
     (search) =>
-      run(["pexels", "unsplash", "pixabay"], search, {
+      run(PROVIDERS_BY_TYPE["stock-photo"], search, {
         kind: "stock photo",
         unavailable:
           "No stock photo providers available. Set one of: PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, or PIXABAY_API_KEY environment variables.\n\nGet free API keys at:\n- Pexels: https://www.pexels.com/api/\n- Unsplash: https://unsplash.com/developers\n- Pixabay: https://pixabay.com/api/docs/",
@@ -97,7 +98,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
       license: licenseSchema,
     },
     (search) =>
-      run(["wikimedia", "svgrepo"], search, {
+      run(PROVIDERS_BY_TYPE.vector, search, {
         kind: "vector",
         unavailable: "No vector providers available.",
       }),
@@ -111,7 +112,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
       limit: limitSchema(10),
     },
     (search) =>
-      run(["openmoji"], search, {
+      run(PROVIDERS_BY_TYPE.emoji, search, {
         kind: "emoji",
         unavailable: "OpenMoji provider not available.",
       }),
