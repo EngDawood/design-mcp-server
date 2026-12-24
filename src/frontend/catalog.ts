@@ -32,11 +32,11 @@ export const TOOLS: ToolDoc[] = [
     name: "search_icons",
     group: "cross-provider",
     description:
-      "Search for icons from 200,000+ icons across 150+ icon sets (Iconify), plus Flaticon when configured. Returns SVG/PNG icons with license info. Perfect for finding UI icons, app icons, and symbols.",
+      "Search for icons from 200,000+ icons across 150+ icon sets (Iconify), plus Flaticon when configured. Returns SVG/PNG icons with their ID and license info. Perfect for finding UI icons, app icons, and symbols.",
     params: [
       { name: "query", type: "string", required: true, description: "Search term for icons (e.g. 'settings gear', 'home', 'user avatar')" },
-      { name: "limit", type: "number", required: false, description: "Max results per provider (default 10)" },
-      { name: "license", type: "string", required: false, description: "Filter by license: mit, cc0, cc-by, free-for-commercial" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 10)" },
+      { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
     ],
     example: '{ "query": "home", "limit": 10 }',
   },
@@ -44,11 +44,11 @@ export const TOOLS: ToolDoc[] = [
     name: "search_vectors",
     group: "cross-provider",
     description:
-      "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API) and SVG Repo (experimental, undocumented endpoint). Returns downloadable SVG files with license information.",
+      "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API) and SVG Repo (experimental, undocumented endpoint). Returns downloadable SVG files with their ID and license information.",
     params: [
       { name: "query", type: "string", required: true, description: "Search term (e.g. 'arrow', 'chart graph', 'phone mobile')" },
-      { name: "limit", type: "number", required: false, description: "Max results per provider (default 15)" },
-      { name: "license", type: "string", required: false, description: "Filter by license: cc0, cc-by, cc-by-sa, cc-by-nc" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 15)" },
+      { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
     ],
     example: '{ "query": "arrow", "limit": 15 }',
   },
@@ -59,9 +59,9 @@ export const TOOLS: ToolDoc[] = [
       "Search for free stock photos from Pexels, Unsplash, and Pixabay. Photos are free for commercial use. Set PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, or PIXABAY_API_KEY env vars to enable respective providers.",
     params: [
       { name: "query", type: "string", required: true, description: "Search term (e.g. 'mountain landscape', 'office workspace', 'team meeting')" },
-      { name: "limit", type: "number", required: false, description: "Max results per provider (default 10)" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 10)" },
       { name: "color", type: "string", required: false, description: "Filter by hex color (e.g. '#3498db' or '3498db')" },
-      { name: "license", type: "string", required: false, description: "Filter by license type" },
+      { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
     ],
     example: '{ "query": "office workspace", "limit": 10 }',
   },
@@ -72,7 +72,7 @@ export const TOOLS: ToolDoc[] = [
       "Search for open-source emoji from OpenMoji. Returns SVG emoji files. All emoji are CC BY-SA 4.0 licensed.",
     params: [
       { name: "query", type: "string", required: true, description: "Search term (e.g. 'happy face', 'rocket', 'heart love')" },
-      { name: "limit", type: "number", required: false, description: "Max results (default 10)" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 10)" },
     ],
     example: '{ "query": "rocket", "limit": 10 }',
   },
@@ -83,7 +83,7 @@ export const TOOLS: ToolDoc[] = [
       "Search for brand and company logos. Returns high-quality PNG logos for 50,000+ brands. Requires LOGO_DEV_TOKEN env var for full functionality.",
     params: [
       { name: "query", type: "string", required: true, description: "Brand or company name (e.g. 'Google', 'Microsoft', 'Stripe')" },
-      { name: "limit", type: "number", required: false, description: "Max results (default 5)" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 5)" },
     ],
     example: '{ "query": "Stripe", "limit": 5 }',
   },
@@ -94,8 +94,8 @@ export const TOOLS: ToolDoc[] = [
       "Smart asset suggestion — describe what you need in natural language and get the best matching assets across all sources (icons, logos, stock photos, vectors, emoji). The tool automatically picks the right provider(s) based on your description. Use this when you're not sure which specific asset type to search for.",
     params: [
       { name: "description", type: "string", required: true, description: "Natural language description of what you need, e.g. 'modern minimalist icon for a settings menu in blue'" },
-      { name: "limit", type: "number", required: false, description: "Max results per provider (default 5)" },
-      { name: "license", type: "string", required: false, description: "Filter by license: mit, cc0, cc-by, free-for-commercial, personal-only" },
+      { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 5)" },
+      { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
       { name: "preferred_type", type: "string", required: false, description: "Preferred asset type: icon, logo, stock-photo, vector, emoji. If not specified, all relevant types are searched." },
     ],
     example: '{ "description": "minimalist icon for a settings menu", "preferred_type": "icon" }',
@@ -104,9 +104,9 @@ export const TOOLS: ToolDoc[] = [
     name: "get_asset",
     group: "cross-provider",
     description:
-      "Get full details for a specific asset by its ID (e.g. 'iconify:mdi:home' or 'pexels:12345'). Returns the asset URL, download URL, license info, and metadata.",
+      "Get full details for a specific asset by the ID shown in search results (e.g. 'iconify:mdi:home'). Returns the asset URL, download URL, license info, and metadata.",
     params: [
-      { name: "id", type: "string", required: true, description: "Asset ID (e.g. 'iconify:mdi:home', 'svgrepo:12345', 'unsplash:abc123')" },
+      { name: "id", type: "string", required: true, description: "Asset ID from a search result (e.g. 'iconify:mdi:home', 'wikimedia:File:Arrow.svg')" },
     ],
     example: '{ "id": "iconify:mdi:home" }',
   },

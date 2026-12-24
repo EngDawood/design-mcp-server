@@ -45,6 +45,40 @@ describe("formatAssetForAI", () => {
     expect(formatted).toContain("Tags: mountain, sunset, nature");
     expect(formatted).toContain("Description: A beautiful mountain at sunset");
   });
+
+  it("shows the id, so a search result can be passed to get_asset", () => {
+    const formatted = formatAssetForAI({
+      id: "iconify:mdi:home",
+      type: "icon",
+      title: "mdi:home",
+      url: "https://api.iconify.design/mdi:home.svg",
+      downloadUrl: "https://api.iconify.design/mdi:home.svg",
+      previewUrl: "https://api.iconify.design/mdi:home.svg?color=red",
+      format: "svg",
+      source: "Iconify",
+      license: "mit",
+    });
+    expect(formatted).toContain("ID: iconify:mdi:home");
+    // The URL already is the file: no redundant lines.
+    expect(formatted).not.toContain("Download:");
+    expect(formatted).not.toContain("Preview:");
+  });
+
+  it("shows download and preview links when the url is a page, not the file", () => {
+    const formatted = formatAssetForAI({
+      id: "logo-dev:stripe.com",
+      type: "logo",
+      title: "Stripe",
+      url: "https://stripe.com",
+      previewUrl: "https://img.logo.dev/stripe.com?size=128",
+      downloadUrl: "https://img.logo.dev/stripe.com?size=512",
+      format: "png",
+      source: "Logo.dev",
+      license: "free-for-commercial",
+    });
+    expect(formatted).toContain("Download: https://img.logo.dev/stripe.com?size=512");
+    expect(formatted).toContain("Preview: https://img.logo.dev/stripe.com?size=128");
+  });
 });
 
 describe("formatSearchResultsForAI", () => {

@@ -2,7 +2,7 @@
 
 A multi-provider **design-asset MCP server** on Cloudflare Workers. One MCP
 endpoint serves icons, illustrations, stock photos, logos and emoji from
-ten sources, each hidden behind a single provider seam — adding a source
+eleven sources, each hidden behind a single provider seam — adding a source
 never touches the core.
 
 The architecture is asset-finder-mcp's (MIT): one unified `Asset` shape and
@@ -28,6 +28,7 @@ src/
     license-filter.ts    License / format / color filters
     normalize.ts         AI-friendly result formatting
   tools/                 Cross-provider tools (from asset-finder-mcp, adapted)
+    provider-search.ts   searchProviders — parallel search, license filter, limit, failure reporting
     search-tools.ts      search_icons, search_logos, search_stock_photos, search_vectors, search_emoji
     suggest-asset.ts     suggest_asset — natural-language search across providers
     get-asset.ts         get_asset — resolve "<provider>:<id>" to full details
@@ -71,6 +72,7 @@ else lives on the two-method seam.
 | `wikimedia` | icons, illustrations | — | Open-licensed SVGs from Wikimedia Commons, official MediaWiki API |
 | `storyset` | illustrations | — | storyset.com illustrations + native `storyset_*` tools |
 | `flaticon` | icons | `FLATICON_API_KEY` | Flaticon API v3; attribution required, author kept on every asset |
+| `flaticon-web` | icons | — | **Experimental**: parses flaticon.com's public pages (PNG only); its bot filter blocks many networks |
 | `pexels` | stock photos | `PEXELS_API_KEY` | |
 | `unsplash` | stock photos | `UNSPLASH_ACCESS_KEY` | |
 | `pixabay` | photos, vectors, illustrations | `PIXABAY_API_KEY` | |
@@ -95,7 +97,9 @@ Storyset native (via the escape hatch): `storyset_search`,
 `storyset_extract_palette`, `storyset_recolor_svg`.
 
 Tool results follow each tool's convention: cross-provider tools return
-AI-formatted text; Storyset's tools return JSON payloads, with failures
+AI-formatted text — each result with the `ID` that `get_asset` accepts,
+each failed provider named, and an error result only when every provider
+searched failed; Storyset's tools return JSON payloads, with failures
 as error results carrying `{ "error": string }`.
 
 ## Develop
@@ -193,7 +197,7 @@ repositories:
 
 - **Erfangit23/asset-finder-mcp** (MIT) — the architectural base of this
   root: the unified Asset model, the Provider seam, the utility modules,
-  the cross-provider tools, and seven of the ten providers.
+  the cross-provider tools, and seven of the eleven providers.
 - **better-auth/better-icons** (MIT) — the original Iconify Worker code
   this project was first seeded from; its Cloudflare Worker MCP pattern
   (Streamable HTTP transport, Iconify tooling) underlies `src/worker.ts`.

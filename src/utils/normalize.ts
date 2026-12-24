@@ -28,12 +28,18 @@ export function normalizeAssets(
 export function formatAssetForAI(asset: Asset): string {
   const parts: string[] = [
     `[${asset.type.toUpperCase()}] ${asset.title}`,
+    `  ID: ${asset.id}`,
     `  URL: ${asset.url}`,
     `  Format: ${asset.format}`,
     `  License: ${asset.license}${asset.licenseUrl ? ` (${asset.licenseUrl})` : ""}`,
     `  Source: ${asset.source}`,
   ];
 
+  // Photos and logos point `url` at a web page; the file is the download link.
+  if (asset.downloadUrl && asset.downloadUrl !== asset.url) {
+    parts.push(`  Download: ${asset.downloadUrl}`);
+    if (asset.previewUrl) parts.push(`  Preview: ${asset.previewUrl}`);
+  }
   if (asset.width && asset.height) {
     parts.push(`  Dimensions: ${asset.width}x${asset.height}`);
   }

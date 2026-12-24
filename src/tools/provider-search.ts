@@ -1,0 +1,114 @@
+/**
+ * Searching several providers at once — the one place that knows how.
+ *
+ * Every cross-provider search tool needs the same behaviour: query each
+ * provider in parallel, isolate failures, apply the license filter, honour
+ * the caller's limit (some sources return more than asked: Iconify never
+ * fewer than 32), and say plainly what was found and what failed.
+ * `searchProviders` hides all of it; tools only choose providers and words.
+ */
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
+import type { LicenseType, Provider, SearchResult } from "../types.js";
+import { filterByLicense } from "../utils/license-filter.js";
+import { formatSearchResultsForAI } from "../utils/normalize.js";
+
+const MAX_LIMIT = 100;
+
+const LICENSES = [
+  "mit",
+  "cc0",
+  "cc-by",
+  "cc-by-sa",
+  "cc-by-nc",
+  "free-for-commercial",
+  "personal-only",
+] as const satisfies readonly LicenseType[];
+
+export const querySchema = z.string().trim().min(1);
+
+export const limitSchema = (defaultLimit: number) =>
+  z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_LIMIT)
+    .optional()
+    .default(defaultLimit)
+    .describe(`Max results per provider (default ${defaultLimit}, max ${MAX_LIMIT})`);
+
+export const licenseSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.enum(LICENSES))
+  .optional()
+  .describe(
+    `Filter by license: ${LICENSES.join(", ")}. free-for-commercial also matches mit, cc0 and cc-by`,
+  );
+
+export interface ProviderSearch {
+  query: string;
+  limit: number;
+  license?: LicenseType;
+  color?: string;
+}
+
+export interface ProviderSearchOutcome {
+  /** One entry per provider that matched, already filtered and capped. */
+  results: SearchResult[];
+  /** One readable line per provider that failed. */
+  failures: string[];
+}
+
+export async function searchProviders(
+  providers: Provider[],
+  { query, limit, license, color }: ProviderSearch,
+): Promise<ProviderSearchOutcome> {
+  const settled = await Promise.allSettled(
+    providers.map((p) => p.search({ query, limit, ...(color ? { color } : {}) })),
+  );
+
+  const outcome: ProviderSearchOutcome = { results: [], failures: [] };
+  settled.forEach((s, i) => {
+    if (s.status === "rejected") {
+      outcome.failures.push(providerFailure(providers[i]!, s.reason));
+      return;
+    }
+    const matching = filterByLicense(s.value.assets, license);
+    if (matching.length === 0) return;
+    outcome.results.push({
+      ...s.value,
+      // The source's own total counts matches the license filter removed.
+      total: license ? matching.length : s.value.total,
+      assets: matching.slice(0, limit),
+    });
+  });
+  return outcome;
+}
+
+export function providerFailure(provider: Provider, reason: unknown): string {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  return `Provider "${provider.name}" failed: ${message}`;
+}
+
+/**
+ * Render an outcome: results first, failures after. It is an error result
+ * only when nothing could be searched, i.e. every provider failed.
+ */
+export function searchResponse(
+  { results, failures }: ProviderSearchOutcome,
+  opts: { empty: string; header?: string; searched: number },
+): CallToolResult {
+  const sections = results.map(formatSearchResultsForAI);
+  if (sections.length === 0) sections.push(opts.empty);
+  else if (opts.header) sections[0] = `${opts.header}\n\n${sections[0]}`;
+  return {
+    content: [{ type: "text", text: [...sections, ...failures].join("\n\n---\n\n") }],
+    ...(failures.length > 0 && failures.length === opts.searched ? { isError: true } : {}),
+  };
+}
+
+export function textResult(text: string, isError = false): CallToolResult {
+  return { content: [{ type: "text", text }], ...(isError ? { isError: true } : {}) };
+}
