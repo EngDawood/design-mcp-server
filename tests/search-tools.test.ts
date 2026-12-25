@@ -86,7 +86,8 @@ describe("search tools: provider failures", () => {
   test("it is an error result when every provider failed", async () => {
     const client = await connect([failingProvider("pexels", "Pexels API error: 429")]);
     const { text, isError } = await call(client, "search_stock_photos", { query: "sky" });
-    expect(text).toContain('Provider "pexels" failed: Pexels API error: 429');
+    // Nothing was searched, so "no results" would be a false claim.
+    expect(text).toBe('Provider "pexels" failed: Pexels API error: 429');
     expect(isError).toBe(true);
   });
 

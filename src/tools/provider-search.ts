@@ -129,11 +129,12 @@ export function searchResponse(
   opts: { empty: string; header?: string; searched: number; notes?: string[] },
 ): CallToolResult {
   const sections = results.map(formatSearchResultsForAI);
-  if (sections.length === 0) sections.push(opts.empty);
-  else if (opts.header) sections[0] = `${opts.header}\n\n${sections[0]}`;
+  const allFailed = failures.length > 0 && failures.length === opts.searched;
+  if (sections.length === 0 && !allFailed) sections.push(opts.empty);
+  else if (sections.length > 0 && opts.header) sections[0] = `${opts.header}\n\n${sections[0]}`;
   return {
     content: [{ type: "text", text: [...sections, ...(opts.notes ?? []), ...failures].join("\n\n---\n\n") }],
-    ...(failures.length > 0 && failures.length === opts.searched ? { isError: true } : {}),
+    ...(allFailed ? { isError: true } : {}),
   };
 }
 
