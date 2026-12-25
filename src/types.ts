@@ -102,6 +102,8 @@ export interface ProviderConfig {
   unsplashApiKey?: string;
   pixabayApiKey?: string;
   logoDevToken?: string;
+  /** [design-mcp-server] Logo.dev secret key (env LOGO_DEV_SECRET_KEY): adds name search. */
+  logoDevSecretKey?: string;
   /** [design-mcp-server] Flaticon API key (env FLATICON_API_KEY). */
   flaticonApiKey?: string;
 }

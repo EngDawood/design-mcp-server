@@ -56,9 +56,9 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
 
   server.tool(
     "search_logos",
-    "Search for brand and company logos. Returns high-quality PNG logos for 50,000+ brands. Requires LOGO_DEV_TOKEN env var for full functionality.",
+    "Search for brand and company logos by brand name or domain. Returns PNG logo links that can be used directly. A domain (e.g. 'stripe.com') is the most precise query. Requires LOGO_DEV_TOKEN.",
     {
-      query: querySchema.describe("Brand or company name (e.g. 'Google', 'Microsoft', 'Stripe')"),
+      query: querySchema.describe("Brand name or domain (e.g. 'Stripe', 'Coca Cola', 'stripe.com')"),
       limit: limitSchema(5),
     },
     (search) =>

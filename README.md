@@ -77,7 +77,7 @@ else lives on the two-method seam.
 | `pexels` | stock photos | `PEXELS_API_KEY` | |
 | `unsplash` | stock photos | `UNSPLASH_ACCESS_KEY` | |
 | `pixabay` | photos, vectors, illustrations | `PIXABAY_API_KEY` | |
-| `logo-dev` | logos | `LOGO_DEV_TOKEN` | Brand logos by domain |
+| `logo-dev` | logos | `LOGO_DEV_TOKEN` | Brand logos by domain or name; optional `LOGO_DEV_SECRET_KEY` adds search with several candidates |
 
 **SVG Repo is experimental.** Our own research found no official SVG
 Repo API: no developer documentation, the site behind a Vercel
@@ -126,7 +126,7 @@ Provider secrets are set per provider, never committed:
 ```bash
 wrangler secret put FLATICON_API_KEY   # and/or PEXELS_API_KEY,
                                        # UNSPLASH_ACCESS_KEY, PIXABAY_API_KEY,
-                                       # LOGO_DEV_TOKEN
+                                       # LOGO_DEV_TOKEN, LOGO_DEV_SECRET_KEY
 ```
 
 MCP client config once deployed:

@@ -16,6 +16,7 @@ const SECRETS: { env: string; provider: string }[] = [
   { env: "UNSPLASH_ACCESS_KEY", provider: "unsplash" },
   { env: "PIXABAY_API_KEY", provider: "pixabay" },
   { env: "LOGO_DEV_TOKEN", provider: "logo-dev" },
+  { env: "LOGO_DEV_SECRET_KEY", provider: "logo-dev name search (optional)" },
 ];
 
 export function docsPage(origin: string): string {

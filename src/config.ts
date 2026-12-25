@@ -18,6 +18,7 @@ export function loadConfig(env: ProviderEnv): ProviderConfig {
     unsplashApiKey: env.UNSPLASH_ACCESS_KEY,
     pixabayApiKey: env.PIXABAY_API_KEY,
     logoDevToken: env.LOGO_DEV_TOKEN,
+    logoDevSecretKey: env.LOGO_DEV_SECRET_KEY,
     flaticonApiKey: env.FLATICON_API_KEY,
   };
 }

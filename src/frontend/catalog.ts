@@ -80,9 +80,9 @@ export const TOOLS: ToolDoc[] = [
     name: "search_logos",
     group: "cross-provider",
     description:
-      "Search for brand and company logos. Returns high-quality PNG logos for 50,000+ brands. Requires LOGO_DEV_TOKEN env var for full functionality.",
+      "Search for brand and company logos by brand name or domain. Returns PNG logo links that can be used directly. A domain (e.g. 'stripe.com') is the most precise query. Requires LOGO_DEV_TOKEN.",
     params: [
-      { name: "query", type: "string", required: true, description: "Brand or company name (e.g. 'Google', 'Microsoft', 'Stripe')" },
+      { name: "query", type: "string", required: true, description: "Brand name or domain (e.g. 'Stripe', 'Coca Cola', 'stripe.com')" },
       { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 5)" },
     ],
     example: '{ "query": "Stripe", "limit": 5 }',
