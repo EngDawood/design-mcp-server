@@ -10,6 +10,7 @@
  * shape — it now maps onto the unified `Asset` in `src/types.ts`.
  */
 import type { Asset } from "../types.js";
+import { toHex } from "../utils/color.js";
 
 export const BASE = "https://storyset.com";
 export const ASSET_HOST = "stories.freepiklabs.com";
@@ -86,9 +87,11 @@ export function parseSearch(html: string, limit: number): SearchResult[] {
 /** Map one native search result onto the unified cross-provider Asset shape. */
 export function searchResultToAsset(result: SearchResult): Asset {
   return {
-    id: `storyset:${result.slug}`,
+    // The same illustration exists in several styles; the id has to say which.
+    id: `storyset:${result.slug}/${result.style}`,
     type: "illustration",
     title: result.title,
+    description: `${result.style} style`,
     // The card preview is the illustration's SVG file on the Storyset CDN.
     url: result.preview_url ?? result.page_url,
     ...(result.preview_url
@@ -146,7 +149,8 @@ export function pickMainAsset(
 // svg color helpers
 // ---------------------------------------------------------------------------
 
-const HEX_RE = /#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})\b/g;
+/** Hex colors, but not references to elements: href="#abc", url(#abc). */
+const HEX_RE = /(?<!url\(\s*["']?|href\s*=\s*["'])#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})\b/g;
 
 export function normalizeHex(h: string): string {
   let s = h.startsWith("#") ? h.slice(1) : h;
@@ -174,10 +178,7 @@ export function applyRecolor(
   svg: string,
   mapping: Record<string, string>,
 ): { svg: string; stats: Record<string, number> } {
-  const normMap = new Map<string, string>();
-  for (const [src, dst] of Object.entries(mapping)) {
-    normMap.set(normalizeHex(src), normalizeHex(dst));
-  }
+  const normMap = new Map(Object.entries(normalizeMapping(mapping)));
   const stats: Record<string, number> = {};
   for (const key of normMap.keys()) stats[key] = 0;
   const out = svg.replace(HEX_RE, (raw) => {
@@ -190,10 +191,36 @@ export function applyRecolor(
   return { svg: out, stats };
 }
 
-export function normalizeMapping(mapping: Record<string, string>): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [src, dst] of Object.entries(mapping)) out[normalizeHex(src)] = normalizeHex(dst);
-  return out;
+/** Every pair as "#rrggbb"; throws on anything that is not a hex color pair. */
+export function normalizeMapping(mapping: unknown): Record<string, string> {
+  const hex = (value: unknown): string => {
+    const normalized = typeof value === "string" ? toHex(value) : null;
+    if (!normalized) {
+      throw new Error(`${JSON.stringify(value)} is not a hex color. Use 3 or 6 digits, e.g. "#2196f3".`);
+    }
+    return normalized;
+  };
+  const pairs = typeof mapping === "object" && mapping !== null && !Array.isArray(mapping) ? Object.entries(mapping) : [];
+  if (pairs.length === 0) throw new Error('Give at least one hex color pair, e.g. {"#407bff": "#2196f3"}.');
+  return Object.fromEntries(pairs.map(([src, dst]) => [hex(src), hex(dst)]));
+}
+
+/**
+ * Replacement counts, plus — when a requested color is not in the file —
+ * which ones, and the colors that are. Otherwise a recolor that changed
+ * nothing looks like a success.
+ */
+function recolorReport(original: string, stats: Record<string, number>) {
+  const unmatched = Object.keys(stats).filter((color) => stats[color] === 0);
+  return {
+    recolor_stats: stats,
+    ...(unmatched.length > 0
+      ? {
+          unmatched_colors: unmatched,
+          colors_in_file: extractPaletteFromSvg(original).slice(0, 8).map((e) => e.color),
+        }
+      : {}),
+  };
 }
 
 /**
@@ -217,7 +244,7 @@ export type RegenerateResult =
   | { ok: true; svg: string; filename: string }
   | { ok: false; status: number; error: string };
 
-/** Backs a {@link RECOLOR_PATH} route: refetch the source asset and re-apply the mapping. */
+/** Backs the {@link RECOLOR_PATH} route: refetch the source asset and re-apply the mapping. */
 export async function regenerateRecolored(
   src: string | null,
   mapJson: string | null,
@@ -225,24 +252,19 @@ export async function regenerateRecolored(
   if (!src || !isAssetUrl(src) || !isSvgUrl(src)) {
     return { ok: false, status: 400, error: `src must be an ${ASSET_HOST} .svg URL` };
   }
-  let mapping: unknown;
+  let mapping: Record<string, string>;
   try {
-    mapping = JSON.parse(mapJson ?? "");
+    mapping = normalizeMapping(JSON.parse(mapJson ?? ""));
   } catch {
     return { ok: false, status: 400, error: "map must be a JSON object of hex color pairs" };
   }
-  if (typeof mapping !== "object" || mapping === null || Array.isArray(mapping)) {
-    return { ok: false, status: 400, error: "map must be a JSON object of hex color pairs" };
+  try {
+    const { status, html } = await fetchPage(src);
+    if (status >= 400) return { ok: false, status: 502, error: `asset fetch failed with HTTP ${status}` };
+    return { ok: true, svg: applyRecolor(html, mapping).svg, filename: safeFilename(src) };
+  } catch {
+    return { ok: false, status: 502, error: "asset fetch failed" };
   }
-  for (const [k, v] of Object.entries(mapping)) {
-    if (typeof v !== "string" || !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(k) || !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)) {
-      return { ok: false, status: 400, error: `map entry ${k} is not a hex color pair` };
-    }
-  }
-  const { status, html } = await fetchPage(src);
-  if (status >= 400) return { ok: false, status: 502, error: `asset fetch failed with HTTP ${status}` };
-  const { svg } = applyRecolor(html, mapping as Record<string, string>);
-  return { ok: true, svg, filename: safeFilename(src) };
 }
 
 // ---------------------------------------------------------------------------
@@ -357,8 +379,8 @@ export interface AssetOptions {
   inline?: boolean;
   /**
    * Public origin of the serving deployment, used to build regeneration
-   * URLs. Optional: without it, recolored downloads return the plain asset
-   * URL (and raw-markup recolors return inline content).
+   * URLs. The Worker always supplies it; without one, a recolored SVG can
+   * only come back inline.
    */
   origin?: string;
 }
@@ -385,21 +407,19 @@ export async function downloadAsset(assetUrl: string, opts: AssetOptions = {}) {
   const buf = await res.arrayBuffer();
 
   if (isSvgUrl(assetUrl)) {
-    let svg = new TextDecoder().decode(buf);
-    let stats: Record<string, number> | undefined;
-    if (recolor) {
-      const r = applyRecolor(svg, recolor);
-      svg = r.svg;
-      stats = r.stats;
-    }
+    const original = new TextDecoder().decode(buf);
+    const recolored = recolor ? applyRecolor(original, recolor) : undefined;
+    const svg = recolored?.svg ?? original;
+    // Never the original's URL for a recolored file.
+    const url = !recolor ? assetUrl : origin ? buildRecolorUrl(origin, assetUrl, recolor) : undefined;
     const bytes = new TextEncoder().encode(svg).length;
     return {
       ...base,
       bytes,
       encoding: "utf-8" as const,
-      url: recolor && origin ? buildRecolorUrl(origin, assetUrl, recolor) : assetUrl,
-      ...(stats ? { recolor_stats: stats } : {}),
-      ...inlineContent(inline, bytes, () => svg),
+      ...(url ? { url } : {}),
+      ...(recolored ? recolorReport(original, recolored.stats) : {}),
+      ...inlineContent(inline || !url, bytes, () => svg),
     };
   }
   return {
@@ -439,7 +459,7 @@ export async function recolorSvg(
   return {
     source: echoSource(source),
     bytes,
-    recolor_stats: stats,
+    ...recolorReport(svg, stats),
     ...(url ? { url } : {}),
     ...inlineContent(inline || !url, bytes, () => out),
   };

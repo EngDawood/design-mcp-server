@@ -21,6 +21,7 @@ import {
   extractPalette,
   getIllustration,
   recolorSvg,
+  regenerateRecolored,
   searchResultToAsset,
   searchStoryset,
 } from "./storyset-core.js";
@@ -44,17 +45,17 @@ export class StorysetProvider implements Provider {
   }
 
   async getById(id: string): Promise<Asset | null> {
-    const native = id.startsWith("storyset:") ? id.slice("storyset:".length) : id;
-    // Search ids are the bare slug; "slug/style" (or "slug:style") picks a style.
-    const [slug, style] = native.split(/[/:]/);
+    // "slug/style"; a bare slug (as older results had) means amico.
+    const [, slug, style = "amico"] = /^(?:storyset:)?([a-z0-9-]+)(?:[/:]([a-z0-9-]+))?$/i.exec(id) ?? [];
     if (!slug) return null;
-    const result = await getIllustration(slug, style ?? "amico");
+    const result = await getIllustration(slug, style);
     if ("error" in result) return null;
     const url = result.svg_url ?? result.png_url ?? result.page_url;
     return {
-      id: `storyset:${slug}`,
+      id: `storyset:${slug}/${style}`,
       type: "illustration",
       title: slug,
+      description: `${style} style`,
       url,
       ...(result.png_url ? { previewUrl: result.png_url } : {}),
       ...(result.svg_url ? { downloadUrl: result.svg_url } : {}),
@@ -71,10 +72,9 @@ export class StorysetProvider implements Provider {
    * failures come back as error results carrying `{ "error": string }`.
    */
   registerTools(server: McpServer, env: ProviderEnv): void {
-    // Recolor results link back to a `/f/recolor.svg` regeneration route
-    // on the serving deployment when its public origin is configured. The
-    // seam gives providers no route registration, so core degrades to
-    // inline content when this is unset.
+    // Recolor results link to `/f/recolor.svg` on the serving deployment
+    // (serveRecolored below, routed through registry.ts). The Worker sets
+    // the origin per request; without one, content comes back inline.
     const origin = env.PUBLIC_ORIGIN;
 
     server.registerTool(
@@ -123,8 +123,8 @@ export class StorysetProvider implements Provider {
         description:
           "Resolve an asset URL and return its metadata plus a ready-to-use `url` " +
           "(filename, byte size, content type). Optional `recolor` map rewrites hex colors " +
-          "inside an SVG (handy for changing the primary brand color of a Storyset " +
-          "illustration).",
+          "inside an SVG; `url` then links to the recolored file. Get the file's real colors " +
+          "from `storyset_extract_palette` first.",
         inputSchema: {
           asset_url: z.string().describe(`Direct asset URL from ${ASSET_HOST} (svg/png)`),
           recolor: z
@@ -152,7 +152,8 @@ export class StorysetProvider implements Provider {
         description:
           "Return the dominant hex colors in an SVG, sorted by frequency. " +
           "Use this to discover which color to feed into `recolor` / `storyset_download(recolor=...)`. " +
-          "The top entry is usually the primary brand color (e.g. #ba68c8 on Storyset).",
+          "The top entry is often a dark outline (#263238) or white; the brand color is usually the " +
+          "most frequent vivid one, and differs between illustrations.",
         inputSchema: {
           source: z.string().describe(`SVG asset URL (${ASSET_HOST}) or raw SVG markup`),
           top: z.number().int().min(1).max(64).default(12).describe("Max colors to return"),
@@ -171,10 +172,10 @@ export class StorysetProvider implements Provider {
       "storyset_recolor_svg",
       {
         description:
-          "Recolor an SVG and return per-color replacement counts, plus a regeneration " +
-          "`url` when the source is a URL and the deployment origin is configured. " +
+          "Recolor an SVG and return per-color replacement counts, plus a `url` to the " +
+          "recolored file when the source is a URL. " +
           "Use `storyset_extract_palette` first to see colors. Raw inline markup has no " +
-          "source URL to regenerate from, so it is returned inline instead.",
+          "source URL, so it is returned inline instead.",
         inputSchema: {
           source: z.string().describe(`SVG asset URL (${ASSET_HOST}) or raw SVG markup`),
           mapping: z
@@ -203,8 +204,27 @@ const INLINE_DESC =
 
 const STYLE = z.enum(STORYSET_STYLES);
 
-function json(data: unknown): CallToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+/** The route behind recolor links. It serves SVG on our own origin, so scripts are shut off. */
+export async function serveRecolored(url: URL): Promise<Response> {
+  const result = await regenerateRecolored(url.searchParams.get("src"), url.searchParams.get("map"));
+  if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
+  return new Response(result.svg, {
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Content-Disposition": `inline; filename="${result.filename}"`,
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "public, max-age=86400",
+    },
+  });
+}
+
+/** The core reports expected failures as `{ error }`; the client must see them as errors. */
+function json(data: object): CallToolResult {
+  return {
+    content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+    ...("error" in data ? { isError: true } : {}),
+  };
 }
 
 function jsonError(e: unknown): CallToolResult {

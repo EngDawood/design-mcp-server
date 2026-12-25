@@ -58,8 +58,8 @@ provider <em>Not configured</em>; the server stays up.</p>
 <table><thead><tr><th>Secret</th><th>Enables</th></tr></thead><tbody>${secretRows}</tbody></table>
 <pre>${esc(secretCommands)}</pre>
 <p class="muted">One optional plain variable (not a secret):
-<code>PUBLIC_ORIGIN</code> — when set, Storyset recolor results link back to
-a regeneration URL on this deployment.</p>
+<code>PUBLIC_ORIGIN</code> — the origin used in links to recolored Storyset
+files. It defaults to the origin of the request.</p>
 
 <h2>Architecture</h2>
 <ul>
