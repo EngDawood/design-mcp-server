@@ -32,6 +32,9 @@ The skills live in the owner's workspace at `~/workspace/custom-skills/<name>/SK
   core (`server.ts`, `worker.ts`, `tools/`, `utils/`) must stay
   source-agnostic: cross-provider tools dispatch through the seam, never
   through a source's internals.
+- `src/app/` (dashboard, docs, playground) knows providers only through the
+  seam, like the tools. `src/worker.ts` uses its two functions (`handleApp`,
+  `withApiKeys`) and nothing else of it.
 - Adding a provider = one module in `src/providers/` + one entry in
   `src/providers/registry.ts` (+ its env key in `src/config.ts` when it
   needs one).

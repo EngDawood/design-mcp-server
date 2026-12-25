@@ -18,6 +18,7 @@ Acknowledgements at the end of this file.
 
 ```
 src/
+  entry.ts               What Wrangler deploys: worker.ts + the dashboard's Durable Object
   worker.ts              HTTP entry: /, /health, /mcp (stateless Streamable HTTP), /api/providers
   server.ts              createDesignServer(env) — cross-provider tools + provider escape hatches
   config.ts              loadConfig(env) — provider keys from the Worker env, per request
@@ -50,7 +51,15 @@ src/
     unsplash.ts          Unsplash (from asset-finder-mcp)
     pixabay.ts           Pixabay (from asset-finder-mcp)
     logo-dev.ts          Logo.dev (from asset-finder-mcp)
-tests/                   bun test — seams: utils, provider cores, registry, MCP server
+  app/                   The web app: dashboard, docs and playground (see Web app)
+    index.ts             handleApp + withApiKeys — all that worker.ts knows of it
+    shell.ts             The frame of every page: sidebar, security headers
+    pages/               The pages
+    catalog.ts           The tools as the docs show them
+    store.ts             All the dashboard's data, in one SQLite Durable Object
+    public/              Scripts and styles: plain JavaScript modules, no build step, all public
+tests/                   bun test — seams: utils, provider cores, registry, MCP server,
+                         and the bundled Worker over HTTP (tests/app/)
 ```
 
 A **provider** is a deep module: an external source's whole contract
@@ -123,6 +132,40 @@ on request (`PROVIDER_ROUTES` in `src/providers/registry.ts`).
 second. It refuses files over 50,000 characters and files with markup that
 can run code (scripts, event handlers, embedded HTML).
 
+## Dashboard
+
+The home page, `/`, shows and manages the running server:
+
+| Page | What it does |
+|---|---|
+| Usage | Tool calls per day, by tool and by client; kept for 90 days |
+| API keys | Create, disable, expire, regenerate and delete keys |
+| Sources | Every provider, what turns it on, and a live test of each |
+| Connect | Setup for each kind of client, with the key filled in |
+| Settings | Who can use the server, who can log in, logged-in browsers |
+
+It needs two secrets. Without them the rest of the server works as before
+and the login page says what is missing:
+
+```bash
+openssl rand -base64 32 | wrangler secret put ENCRYPTION_KEY
+wrangler secret put ADMIN_TOKEN   # at least 24 random characters; you log in with it
+```
+
+Changing `ENCRYPTION_KEY` later makes the stored keys unreadable: they keep
+working, but have to be regenerated to be shown again.
+
+**Keys are optional until you say otherwise.** Clients without one keep
+working and are counted together as "Without a key". Setting
+`REQUIRE_API_KEY` to `"true"` in `wrangler.jsonc` closes `/mcp` to them; the
+daily live check then needs a key of its own in the GitHub secret
+`DESIGN_MCP_API_KEY`. A disabled, expired or deleted key is always refused.
+
+**Login by email** is built in but off: it needs a domain enabled for
+[Cloudflare Email Sending](https://developers.cloudflare.com/email-service/)
+in the account that runs this Worker. The settings are described in
+`wrangler.jsonc`.
+
 ## Develop
 
 Requires Node ≥ 20 (`.nvmrc` pins 22; Wrangler 4 needs it) and Bun.
@@ -131,7 +174,7 @@ Requires Node ≥ 20 (`.nvmrc` pins 22; Wrangler 4 needs it) and Bun.
 bun install
 bun test              # full suite
 bun run typecheck     # tsc --noEmit
-bun run dev           # wrangler dev (local Worker)
+bun run dev           # wrangler dev (local Worker); the dashboard needs ADMIN_TOKEN and ENCRYPTION_KEY in .dev.vars
 bun run check:live [origin]  # ask the deployed server for real assets
 bun run build:openmoji  # regenerate the bundled emoji index after bumping its version
 ```
@@ -169,9 +212,9 @@ deployment has them ready.
 
 Every pull request runs `.github/workflows/preview.yml`: install, `bun
 test`, and typecheck — then a **non-production preview** of the Worker is
-uploaded with `wrangler versions upload` and the workflow comments the
+deployed with `wrangler preview` and the workflow comments the
 preview URL on the PR, updating that same comment on every push. A
-version upload never promotes to production; production changes only on
+preview has its own dashboard data and never touches production, which changes only on
 merge + deploy. Previews deploy only once the owner adds
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub repo
 secrets; until then the deploy step skips gracefully and tests still
@@ -205,22 +248,24 @@ asset-finder shape won; the mapping for anyone diffing old payloads:
 | `assetUrl` / `pageUrl` | `url` / `downloadUrl` / `sourceUrl` |
 | Per-provider tools only (`iconify_search_icons`, …) | Cross-provider tools (`search_icons`, `get_asset`, …); per-provider tools survive only via the escape hatch (Storyset) |
 
-## Frontend
+## Web app
 
-The Worker also serves five HTML pages from `src/frontend/`, behind one
-small interface — `handleFrontend(path, env, origin, accept)` — which
-returns `null` for every non-frontend path, so the JSON routes
-(`/health`, `/api/providers`), `/mcp` and the 404 keep their exact
-behavior. Templates are TypeScript template literals with inline CSS/JS:
-no build step, no external assets.
+`src/app/` serves one web app, with one menu on every page, behind
+`handleApp(request, env, ctx)`. That function returns `null` for every path
+that is not its own, so the JSON routes (`/health`, `/api/providers`), `/mcp`
+and the 404 are untouched by it. There is no build step and nothing is loaded
+from other sites, except the playground's calls to Iconify.
 
 | Route | Page |
 |---|---|
-| `/` | Landing — live status and version, the copyable MCP endpoint, live provider/tool counts, install snippets (browsers get HTML; `Accept: application/json` still gets the JSON service info) |
-| `/providers` | Live provider cards from the registry for the request's env (name, ready/not-configured, description and note where the provider seam exposes them) |
-| `/tools` | The real tool catalog — the eight cross-provider tools plus Storyset's five native tools, with parameters from their zod schemas and an example call each |
-| `/playground` | Live Iconify search in the browser against the public Iconify API; clicking a result copies its `get_asset` id (`iconify:<prefix>:<name>`) or its SVG |
-| `/docs` | Connect guide, the `wrangler secret put` list from `src/config.ts`, how to add a provider, and an architecture overview |
+| `/` | The [Dashboard](#dashboard), behind a login (`Accept: application/json` still gets the JSON service info) |
+| `/docs` | Guide: connecting a client, the `wrangler secret put` list from `src/config.ts`, architecture, adding a provider |
+| `/docs/providers` | Live provider cards from the registry for the request's env (name, ready/not-configured, description and note where the provider seam exposes them) |
+| `/docs/tools` | The real tool catalog — the cross-provider tools plus Storyset's native tools, with parameters from their zod schemas and an example call each |
+| `/playground` | Live Iconify search in the browser against the public Iconify API; each result can be copied as its `get_asset` id (`iconify:<prefix>:<name>`) or its SVG |
+
+The old addresses `/providers` and `/tools` redirect to the pages under
+`/docs`. The app's files, login and API are under `/app/`.
 
 ## Acknowledgements
 

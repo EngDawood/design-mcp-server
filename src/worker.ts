@@ -3,14 +3,15 @@
  * Streamable HTTP, plus small REST endpoints for quick checks.
  *
  * Routes:
- *   GET  /                  Service info (JSON, incl. providers) — or the
- *                           HTML landing page for browsers (src/frontend/)
+ *   GET  /                  The dashboard (src/app/) — or service info
+ *                           (JSON, incl. providers) when JSON is asked for
  *   GET  /health            Health check (JSON)
  *   ALL  /mcp               MCP Streamable HTTP endpoint (stateless)
  *   GET  /api/providers     Registered providers + availability (JSON)
  *   GET  /f/…               Files a provider serves itself (PROVIDER_ROUTES)
- *   GET  /providers, /tools, /playground, /docs
- *                           HTML frontend pages (src/frontend/)
+ *   GET  /playground, /docs, /docs/providers, /docs/tools
+ *                           The other pages of the web app (src/app/)
+ *        /app/…             The web app's files, login and API
  *
  * MCP client config:
  *   { "mcpServers": { "design-mcp-server": { "url": "https://design-mcp-server.<account>.workers.dev/mcp" } } }
@@ -22,7 +23,8 @@
  */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { SERVER_NAME, VERSION } from "./constants.js";
-import { handleFrontend } from "./frontend/index.js";
+import type { Background, WorkerEnv } from "./app/env.js";
+import { handleApp, withApiKeys } from "./app/index.js";
 import { PROVIDER_ROUTES } from "./providers/registry.js";
 import { buildProviders, createDesignServer } from "./server.js";
 import type { ProviderEnv } from "./types.js";
@@ -30,7 +32,7 @@ import type { ProviderEnv } from "./types.js";
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, X-API-Key, Mcp-Session-Id, MCP-Protocol-Version",
   "Access-Control-Expose-Headers": "Mcp-Session-Id",
 };
 
@@ -57,24 +59,18 @@ function providerSummaries(env: ProviderEnv) {
 }
 
 export default {
-  async fetch(request: Request, env: ProviderEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx?: Background): Promise<Response> {
+    // First, and outside the CORS handling below: other sites have no business there.
+    // Null for every path that is not a page, so the JSON and MCP routing keeps its behavior.
+    const app = handleApp(request, env, ctx);
+    if (app) return app;
+
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
-
-    // HTML frontend (src/frontend/): returns null for every non-frontend
-    // path — and for "/" when the client asks for JSON — so the JSON and
-    // MCP routing below keeps its exact behavior.
-    const frontend = handleFrontend(
-      path,
-      env,
-      url.origin,
-      request.headers.get("Accept") ?? "",
-    );
-    if (frontend) return withCors(frontend);
 
     if (path === "/" || path === "/health") {
       return json({
@@ -92,14 +88,17 @@ export default {
     }
 
     if (path === "/mcp") {
-      // Tools that link to files served here need to know where "here" is.
-      const server = createDesignServer({ ...env, PUBLIC_ORIGIN: env.PUBLIC_ORIGIN || url.origin });
-      const transport = new WebStandardStreamableHTTPServerTransport({
-        sessionIdGenerator: undefined, // stateless
-        enableJsonResponse: true,
+      const response = await withApiKeys(request, env, ctx, async (allowed) => {
+        // Tools that link to files served here need to know where "here" is.
+        const { STORE, EMAIL, ...vars } = env;
+        const server = createDesignServer({ ...vars, PUBLIC_ORIGIN: env.PUBLIC_ORIGIN || url.origin });
+        const transport = new WebStandardStreamableHTTPServerTransport({
+          sessionIdGenerator: undefined, // stateless
+          enableJsonResponse: true,
+        });
+        await server.connect(transport);
+        return transport.handleRequest(allowed);
       });
-      await server.connect(transport);
-      const response = await transport.handleRequest(request);
       return withCors(response);
     }
 

@@ -5,8 +5,8 @@
  * attribution links. Every fact here is transcribed from the repo; the
  * GitHub repo URL comes from package.json's repository field.
  */
-import { SERVER_NAME, VERSION } from "../constants.js";
-import { esc, layout } from "./layout.js";
+import { SERVER_NAME } from "../../constants.js";
+import { esc, type Page, pageHead } from "../shell.js";
 
 const REPO_URL = "https://github.com/EngDawood/design-mcp-server";
 
@@ -19,10 +19,15 @@ const SECRETS: { env: string; provider: string }[] = [
   { env: "LOGO_DEV_SECRET_KEY", provider: "logo-dev name search (optional)" },
 ];
 
-export function docsPage(origin: string): string {
+export function docsPage(origin: string): Page {
   const endpoint = `${origin}/mcp`;
   const configJson = JSON.stringify(
     { mcpServers: { [SERVER_NAME]: { url: endpoint } } },
+    null,
+    2,
+  );
+  const claudeJson = JSON.stringify(
+    { mcpServers: { [SERVER_NAME]: { type: "http", url: endpoint } } },
     null,
     2,
   );
@@ -33,7 +38,11 @@ export function docsPage(origin: string): string {
   const secretCommands = SECRETS.map((s) => `wrangler secret put ${s.env}`).join("\n");
 
   const body = `
-<h1>Docs</h1>
+${pageHead("Guide", `Connect to ${esc(SERVER_NAME)}, configure it and extend it.`)}
+<article class="card prose">
+<p>This is a <strong>design-asset MCP server</strong> on Cloudflare Workers.
+One MCP endpoint serves icons, illustrations, stock photos, logos and emoji
+from many sources, each behind the same provider seam.</p>
 
 <h2>Connect a client</h2>
 <p>The MCP endpoint is <code>${esc(endpoint)}</code> (Streamable HTTP,
@@ -41,13 +50,29 @@ stateless). Generic MCP client configuration:</p>
 <pre>${esc(configJson)}</pre>
 <p>Claude Code:</p>
 <pre>claude mcp add --transport http ${esc(SERVER_NAME)} ${esc(endpoint)}</pre>
+<p>Or save the same JSON shape with a transport type in <code>.mcp.json</code>:</p>
+<pre>${esc(claudeJson)}</pre>
+<p>Cursor: save the generic configuration above in
+<code>.cursor/mcp.json</code>.</p>
+<p class="muted">Service info for programs is at <code>/</code> with
+<code>Accept: application/json</code>, and at <code>/health</code> and
+<code>/api/providers</code>.</p>
 <p>Once connected, call <code>list_providers</code> to see which sources are
-ready on the deployment, then search with <code>search_icons</code>,
+ready on the deployment (also shown on the <a href="/docs/providers">Providers</a>
+page), then search with <code>search_icons</code>,
 <code>search_vectors</code>, <code>search_stock_photos</code>,
 <code>search_emoji</code>, <code>search_logos</code> or
 <code>suggest_asset</code>, and resolve any result with
-<code>get_asset</code>. The full catalog is on the <a href="/tools">Tools</a>
+<code>get_asset</code>. The full catalog is on the <a href="/docs/tools">Tools</a>
 page.</p>
+
+<h2>API keys</h2>
+<p>The owner of the server creates API keys in the
+<a href="/">Dashboard</a>. Send one as
+<code>Authorization: Bearer &lt;key&gt;</code>, or as
+<code>?token=&lt;key&gt;</code> from a client that only takes a URL. A key is
+optional unless the variable <code>REQUIRE_API_KEY</code> is on; a call
+without a working key is then answered with status 401.</p>
 
 <h2>Provider secrets</h2>
 <p>Five providers need an API key; iconify, openmoji, wikimedia and
@@ -70,7 +95,7 @@ requests from servers. To turn them on, set the variable
 <ul>
   <li><code>src/worker.ts</code> — HTTP entry: routes <code>/</code>,
   <code>/health</code>, <code>/mcp</code>, <code>/api/providers</code>, and
-  delegates the HTML pages to <code>src/frontend/</code>.</li>
+  hands every page to <code>src/app/</code>.</li>
   <li><code>src/server.ts</code> — <code>createDesignServer(env)</code>:
   builds the providers, registers the cross-provider tools, then calls each
   provider's optional <code>registerTools</code> escape hatch.</li>
@@ -82,9 +107,10 @@ requests from servers. To turn them on, set the variable
   every provider, per request, from the request's config.</li>
   <li><code>src/tools/</code> — cross-provider tools that dispatch through
   the seam only; the core never reaches into a provider's internals.</li>
-  <li><code>src/frontend/</code> — these pages: one small interface,
-  <code>handleFrontend(path, env, origin, accept)</code>, returning a
-  Response or null for non-frontend paths.</li>
+  <li><code>src/app/</code> — this web app: the dashboard (login, API keys,
+  usage and the state of the sources; its data is one SQLite Durable Object),
+  these docs and the playground, behind <code>handleApp</code> and
+  <code>withApiKeys</code>.</li>
 </ul>
 
 <h2>Adding a provider</h2>
@@ -111,13 +137,8 @@ requests from servers. To turn them on, set the variable
 the README's <a href="${REPO_URL}#acknowledgements">Acknowledgements</a>
 section, with license texts in
 <a href="${REPO_URL}/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.
-Source code: <a href="${REPO_URL}">${esc(REPO_URL.replace("https://", ""))}</a>.</p>`;
+Source code: <a href="${REPO_URL}">${esc(REPO_URL.replace("https://", ""))}</a>.</p>
+</article>`;
 
-  return layout({
-    title: "Docs",
-    page: "docs",
-    serverName: SERVER_NAME,
-    version: VERSION,
-    body,
-  });
+  return { path: "/docs", title: "Guide", body };
 }

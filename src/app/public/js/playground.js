@@ -1,25 +1,4 @@
-/**
- * Playground page (/playground): a working live Iconify search that runs
- * entirely in the browser against the public Iconify API
- * (https://api.iconify.design/search). No Worker route is involved.
- *
- * Id grounding: Iconify's search returns icon names as "<prefix>:<name>"
- * (e.g. "mdi:home"); the server's Iconify provider builds asset ids as
- * "iconify:" + that name (src/providers/iconify.ts), and get_asset routes
- * on exactly that prefix (src/tools/get-asset.ts, whose own example is
- * 'iconify:mdi:home'). Clicking a result copies that id; the card's second
- * button fetches and copies the SVG markup instead.
- *
- * Safety: the query goes through encodeURIComponent, and every result is
- * built with createElement + textContent — user input and API results are
- * never injected via innerHTML.
- */
-import { SERVER_NAME, VERSION } from "../constants.js";
-import { layout } from "./layout.js";
-
-// NOTE: this script is embedded in a template literal — it must not contain
-// backticks or "${" sequences. Plain string concatenation only.
-const PLAYGROUND_SCRIPT = `
+// The playground: searches the public Iconify API from the browser.
 var form = document.getElementById("pg-form");
 var input = document.getElementById("pg-query");
 var statusEl = document.getElementById("pg-status");
@@ -53,12 +32,14 @@ function renderCard(icon) {
   label.textContent = icon;
   var copyId = document.createElement("button");
   copyId.type = "button";
-  copyId.textContent = "Copy get_asset id";
+  copyId.className = "btn small";
+  copyId.textContent = "Copy id";
   copyId.addEventListener("click", function () {
     copyText("iconify:" + icon, "get_asset id");
   });
   var copySvg = document.createElement("button");
   copySvg.type = "button";
+  copySvg.className = "btn small";
   copySvg.textContent = "Copy SVG";
   copySvg.addEventListener("click", function () {
     fetch(svgUrl(icon)).then(function (res) { return res.text(); }).then(function (svg) {
@@ -97,30 +78,3 @@ form.addEventListener("submit", function (event) {
     statusEl.textContent = "Search failed: " + err.message;
   });
 });
-`;
-
-export function playgroundPage(): string {
-  const body = `
-<h1>Playground</h1>
-<p>Live search against the public <strong>Iconify API</strong>, running in
-your browser — the same source the server's <code>iconify</code> provider
-searches. Each result's <code>get_asset</code> id is
-<code>iconify:&lt;prefix&gt;:&lt;name&gt;</code> (for example
-<code>iconify:mdi:home</code>): copy one and pass it to the
-<code>get_asset</code> tool over MCP, or copy the SVG markup directly.</p>
-<form id="pg-form">
-  <input id="pg-query" type="search" name="query" placeholder="Search icons — e.g. home, rocket, settings" aria-label="Icon search query">
-  <button type="submit">Search</button>
-</form>
-<p id="pg-status" class="muted" role="status"></p>
-<div id="pg-grid" class="icon-grid"></div>
-<script>${PLAYGROUND_SCRIPT}</script>`;
-
-  return layout({
-    title: "Playground",
-    page: "playground",
-    serverName: SERVER_NAME,
-    version: VERSION,
-    body,
-  });
-}

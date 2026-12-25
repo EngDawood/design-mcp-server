@@ -5,6 +5,9 @@
  *
  *   bun scripts/live-check.ts [origin]
  *
+ * Set DESIGN_MCP_API_KEY to a key from the dashboard once the server requires
+ * one; its calls then also show up there under that key.
+ *
  * Exits 1 when something that should work does not. Sources known to refuse
  * requests at times are reported but do not fail the run. Needs no install:
  * it only speaks HTTP to the server.
@@ -12,6 +15,7 @@
 import { appendFileSync } from "node:fs";
 
 const ORIGIN = (process.argv[2] || "https://design-mcp-server.dawod.workers.dev").replace(/\/+$/, "");
+const API_KEY = process.env.DESIGN_MCP_API_KEY;
 const RETRY_AFTER_MS = 5_000;
 
 interface Check {
@@ -31,7 +35,11 @@ async function get(url: string): Promise<Response> {
 async function tool(name: string, args: Record<string, unknown>): Promise<string> {
   const res = await fetch(`${ORIGIN}/mcp`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}),
+    },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
     signal: AbortSignal.timeout(40_000),
   });
