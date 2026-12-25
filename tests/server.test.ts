@@ -30,6 +30,7 @@ const CROSS_TOOLS = [
   "search_emoji",
   "suggest_asset",
   "get_asset",
+  "get_svg",
   "list_providers",
 ];
 

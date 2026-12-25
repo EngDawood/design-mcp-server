@@ -3,7 +3,7 @@
  *
  * The core knows providers only through the Provider seam in src/types.ts:
  * it builds the provider list from the request env's config, registers the
- * cross-provider tools (asset-finder model: search_*, get_asset,
+ * cross-provider tools (asset-finder model: search_*, get_asset, get_svg,
  * list_providers, suggest_asset), then calls each provider's optional
  * registerTools escape hatch (only Storyset uses it).
  */
@@ -15,6 +15,7 @@ import type { Provider, ProviderEnv } from "./types.js";
 import { registerSearchTools } from "./tools/search-tools.js";
 import { registerSuggestTool } from "./tools/suggest-asset.js";
 import { registerGetAssetTool } from "./tools/get-asset.js";
+import { registerGetSvgTool } from "./tools/get-svg.js";
 import { registerListProvidersTool } from "./tools/list-providers.js";
 
 export function buildProviders(env: ProviderEnv): Provider[] {
@@ -28,6 +29,7 @@ export function createDesignServer(env: ProviderEnv): McpServer {
   registerSearchTools(server, providers);
   registerSuggestTool(server, providers);
   registerGetAssetTool(server, providers);
+  registerGetSvgTool(server, providers);
   registerListProvidersTool(server, providers);
 
   for (const provider of providers) {

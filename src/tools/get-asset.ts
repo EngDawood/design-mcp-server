@@ -2,9 +2,9 @@
  * Adapted from asset-finder-mcp (MIT, Erfangit23) — see THIRD_PARTY.md.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
 import type { Provider } from "../types.js";
-import { providerFailure, textResult } from "./provider-search.js";
+import { assetIdSchema, lookupAsset } from "./asset-lookup.js";
+import { textResult } from "./provider-search.js";
 
 /**
  * The get_asset tool — fetch a specific asset by its ID.
@@ -15,31 +15,10 @@ export function registerGetAssetTool(server: McpServer, providers: Provider[]) {
   server.tool(
     "get_asset",
     "Get full details for a specific asset by the ID shown in search results (e.g. 'iconify:mdi:home'). Returns the asset URL, download URL, license info, and metadata.",
-    {
-      id: z.string().describe("Asset ID from a search result (e.g. 'iconify:mdi:home', 'wikimedia:File:Arrow.svg')"),
-    },
+    { id: assetIdSchema },
     async ({ id }) => {
-      const provider = providers.find((p) => id.startsWith(`${p.name}:`));
-      if (!provider) {
-        return textResult(`Unknown asset ID format: ${id}. Expected format: <provider>:<asset-id>`, true);
-      }
-      if (!provider.available) {
-        return textResult(`Provider "${provider.name}" is not configured. See list_providers for setup.`, true);
-      }
-      if (!provider.getById) {
-        return textResult(
-          `Provider "${provider.name}" does not support lookup by ID. Use the links in its search results instead.`,
-          true,
-        );
-      }
-
-      let asset;
-      try {
-        asset = await provider.getById(id);
-      } catch (e) {
-        return textResult(providerFailure(provider, e), true);
-      }
-      if (!asset) return textResult(`Asset not found: ${id}`, true);
+      const { asset, error } = await lookupAsset(providers, id);
+      if (!asset) return textResult(error, true);
 
       const parts = [
         `Asset: ${asset.title}`,
