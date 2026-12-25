@@ -64,7 +64,7 @@ describe("IconifyProvider.getById", () => {
     expect(asset).toMatchObject({
       id: "iconify:mdi:home",
       title: "mdi:home",
-      url: "https://api.iconify.design/mdi:home.svg",
+      url: "https://api.iconify.design/mdi/home.svg",
       license: "free-for-commercial",
       licenseUrl: MDI.license.url,
       sourceUrl: "https://icon-sets.iconify.design/mdi/",
