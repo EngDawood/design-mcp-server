@@ -1,5 +1,5 @@
 /**
- * The tool catalog shown on /tools (and counted on the landing page).
+ * The tool catalog shown on /docs/tools.
  *
  * Every entry is transcribed from the tool's real registration: the
  * cross-provider tools in src/tools/ (search-tools.ts, suggest-asset.ts,
@@ -8,7 +8,7 @@
  * (from the zod schemas: a parameter is "required" when it has neither
  * .optional() nor .default()) and an example call per tool.
  *
- * tests/frontend.test.ts cross-checks these names against the live MCP
+ * tests/app/pages.test.ts cross-checks these names against the live MCP
  * server's tools/list, so the catalog cannot silently drift from the code.
  */
 

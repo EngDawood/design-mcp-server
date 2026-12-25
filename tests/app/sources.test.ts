@@ -6,7 +6,7 @@ let w: TestWorker;
 beforeEach(async () => { w = await startWorker({ bindings: { PEXELS_API_KEY: "pexels-secret-value" } }); });
 afterEach(() => w.stop());
 
-const SOURCES = "/dashboard/api/sources";
+const SOURCES = "/app/api/sources";
 
 test("lists every source with what turns it on, never a key", async () => {
   const res = await w.request("GET", SOURCES);

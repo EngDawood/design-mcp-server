@@ -19,21 +19,6 @@ export const svg = (tag, attrs, ...children) => {
   return el;
 };
 
-const ICONS = {
-  keys: "M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16.500 6.500l3 3",
-  usage: "M4 20h16M7 16v-5M12 16V5M17 16V9",
-  sources: "M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5",
-  connect: "M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4",
-  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
-  logout: "M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2M9 12h12M18 9l3 3-3 3",
-  theme: "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18",
-  menu: "M4 6h16M4 12h16M4 18h16",
-  close: "M6 6l12 12M18 6L6 18",
-  back: "M15 6l-6 6 6 6",
-};
-export const icon = (name) =>
-  svg("svg", { viewBox: "0 0 24 24", class: "icon", "aria-hidden": "true" }, svg("path", { d: ICONS[name] }));
-
 export function toast(text, kind = "ok") {
   const el = h("div", { className: `toast ${kind}` }, text);
   const box = document.getElementById("toasts");
@@ -139,7 +124,7 @@ export function dialog(title, content, submitLabel, submit, kind = "primary") {
         try { if ((await submit()) !== false) el.close(); } catch (e) { error.textContent = e.message; error.hidden = false; }
         ok.disabled = false;
       } },
-      h("header", {}, h("h2", {}, title), h("button", { className: "icon-btn", type: "button", "aria-label": "Close", onclick: () => el.close() }, icon("close"))),
+      h("header", {}, h("h2", {}, title), h("button", { className: "icon-btn", type: "button", "aria-label": "Close", onclick: () => el.close() }, svg("svg", { viewBox: "0 0 24 24", class: "icon", "aria-hidden": "true" }, svg("path", { d: "M6 6l12 12M18 6L6 18" })))),
       h("div", { className: "dialog-body" }, content, error),
       h("footer", {}, h("button", { className: "btn", type: "button", onclick: () => el.close() }, submit ? "Cancel" : "Done"), ok)));
     document.body.append(el);

@@ -51,12 +51,15 @@ src/
     unsplash.ts          Unsplash (from asset-finder-mcp)
     pixabay.ts           Pixabay (from asset-finder-mcp)
     logo-dev.ts          Logo.dev (from asset-finder-mcp)
-  dashboard/             Login, API keys, usage, sources (see Dashboard)
-    index.ts             handleDashboard + withApiKeys — all that worker.ts knows of it
-    store.ts             All its data, in one SQLite Durable Object
-    app/                 Its page: plain JavaScript modules, no build step, all public
+  app/                   The web app: dashboard, docs and playground (see Web app)
+    index.ts             handleApp + withApiKeys — all that worker.ts knows of it
+    shell.ts             The frame of every page: sidebar, security headers
+    pages/               The pages
+    catalog.ts           The tools as the docs show them
+    store.ts             All the dashboard's data, in one SQLite Durable Object
+    public/              Scripts and styles: plain JavaScript modules, no build step, all public
 tests/                   bun test — seams: utils, provider cores, registry, MCP server,
-                         and the bundled Worker over HTTP (tests/dashboard/)
+                         and the bundled Worker over HTTP (tests/app/)
 ```
 
 A **provider** is a deep module: an external source's whole contract
@@ -131,7 +134,7 @@ can run code (scripts, event handlers, embedded HTML).
 
 ## Dashboard
 
-`/dashboard/` shows and manages the running server:
+The home page, `/`, shows and manages the running server:
 
 | Page | What it does |
 |---|---|
@@ -245,22 +248,24 @@ asset-finder shape won; the mapping for anyone diffing old payloads:
 | `assetUrl` / `pageUrl` | `url` / `downloadUrl` / `sourceUrl` |
 | Per-provider tools only (`iconify_search_icons`, …) | Cross-provider tools (`search_icons`, `get_asset`, …); per-provider tools survive only via the escape hatch (Storyset) |
 
-## Frontend
+## Web app
 
-The Worker also serves five HTML pages from `src/frontend/`, behind one
-small interface — `handleFrontend(path, env, origin, accept)` — which
-returns `null` for every non-frontend path, so the JSON routes
-(`/health`, `/api/providers`), `/mcp` and the 404 keep their exact
-behavior. Templates are TypeScript template literals with inline CSS/JS:
-no build step, no external assets.
+`src/app/` serves one web app, with one menu on every page, behind
+`handleApp(request, env, ctx)`. That function returns `null` for every path
+that is not its own, so the JSON routes (`/health`, `/api/providers`), `/mcp`
+and the 404 are untouched by it. There is no build step and nothing is loaded
+from other sites, except the playground's calls to Iconify.
 
 | Route | Page |
 |---|---|
-| `/` | Landing — live status and version, the copyable MCP endpoint, live provider/tool counts, install snippets (browsers get HTML; `Accept: application/json` still gets the JSON service info) |
-| `/providers` | Live provider cards from the registry for the request's env (name, ready/not-configured, description and note where the provider seam exposes them) |
-| `/tools` | The real tool catalog — the eight cross-provider tools plus Storyset's five native tools, with parameters from their zod schemas and an example call each |
-| `/playground` | Live Iconify search in the browser against the public Iconify API; clicking a result copies its `get_asset` id (`iconify:<prefix>:<name>`) or its SVG |
-| `/docs` | Connect guide, the `wrangler secret put` list from `src/config.ts`, how to add a provider, and an architecture overview |
+| `/` | The [Dashboard](#dashboard), behind a login (`Accept: application/json` still gets the JSON service info) |
+| `/docs` | Guide: connecting a client, the `wrangler secret put` list from `src/config.ts`, architecture, adding a provider |
+| `/docs/providers` | Live provider cards from the registry for the request's env (name, ready/not-configured, description and note where the provider seam exposes them) |
+| `/docs/tools` | The real tool catalog — the cross-provider tools plus Storyset's native tools, with parameters from their zod schemas and an example call each |
+| `/playground` | Live Iconify search in the browser against the public Iconify API; each result can be copied as its `get_asset` id (`iconify:<prefix>:<name>`) or its SVG |
+
+The old addresses `/providers` and `/tools` redirect to the pages under
+`/docs`. The app's files, login and API are under `/app/`.
 
 ## Acknowledgements
 

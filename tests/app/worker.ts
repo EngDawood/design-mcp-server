@@ -102,14 +102,14 @@ export async function startWorker({ bindings, persist }: Options = {}) {
     );
 
   const addKey = async (settings: object): Promise<{ id: string; token: string }> => {
-    const { key, token } = (await request("POST", "/dashboard/api/keys", settings)).json;
+    const { key, token } = (await request("POST", "/app/api/keys", settings)).json;
     return { id: key.id, token };
   };
 
   /** Usage is written after the answer is sent, so it is asked for until it arrives. */
   const usage = async (expected: number, query = "") => {
     for (let i = 0; ; i++) {
-      const u = (await request("GET", `/dashboard/api/usage?days=7${query}`)).json;
+      const u = (await request("GET", `/app/api/usage?days=7${query}`)).json;
       const total = u.days.reduce((n: number, d: { ok: number; errors: number }) => n + d.ok + d.errors, 0);
       if (total >= expected || i === 100) return u;
       await Bun.sleep(20);

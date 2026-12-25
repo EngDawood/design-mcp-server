@@ -1,5 +1,5 @@
-# The page shows secrets: only its own files run, and no other site can frame it.
-/dashboard/*
+# The scripts and styles of the pages. The pages get their headers from ../shell.ts.
+/app/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

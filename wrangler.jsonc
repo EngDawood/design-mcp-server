@@ -8,9 +8,10 @@
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  // The dashboard's page. Every file in it is public; _headers holds its
-  // security headers. Its data comes from /dashboard/api, behind the login.
-  "assets": { "directory": "./src/dashboard/app", "base_path": "/dashboard" },
+  // The scripts and styles of the web app, whose pages come from the Worker.
+  // Every file in it is public; _headers holds the security headers. The
+  // dashboard's data comes from /app/api, behind the login.
+  "assets": { "directory": "./src/app/public", "base_path": "/app" },
   // The dashboard's data: API keys (encrypted), usage counts, logins.
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
   // Deployed tags stay as they are; a change to the classes is a new tag.

@@ -3,5 +3,5 @@
  * Apart from worker.ts because the Durable Object's base class exists only in
  * the Workers runtime, and unit tests import worker.ts directly.
  */
-export { Store } from "./dashboard/store.js";
+export { Store } from "./app/store.js";
 export { default } from "./worker.js";

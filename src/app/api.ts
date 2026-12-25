@@ -1,6 +1,6 @@
 /** The dashboard's data: API keys, usage, sources, logins. The caller is already known to be a manager. */
 import { SERVER_NAME } from "../constants.js";
-import { TOOLS } from "../frontend/catalog.js";
+import { TOOLS } from "./catalog.js";
 import { adminEmails, emailLoginReady, sessionCookie } from "./auth.js";
 import { HttpError, json, store, USAGE_DAYS, type WorkerEnv } from "./env.js";
 import { keyRequired } from "./metering.js";

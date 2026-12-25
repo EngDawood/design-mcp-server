@@ -3,7 +3,7 @@ import { button, field, h, input } from "../ui.js";
 
 /** The login page. `done` runs once logged in. */
 export function login(session, done) {
-  const box = h("div", {});
+  const box = h("div", { className: "login-box" });
   const error = h("p", { className: "form-error", role: "alert", hidden: true });
 
   const form = (title, text, control, label, submit, ...more) => {
@@ -43,7 +43,7 @@ export function login(session, done) {
       session.emailLogin && button("Use email instead", () => byEmail(), "ghost wide"));
   };
 
-  const page = h("div", { className: "login" }, h("div", { className: "login-card" }, h("img", { src: "/dashboard/icon.svg", alt: "", width: 40, height: 40 }),
+  const page = h("div", { className: "login" }, h("div", { className: "login-card" }, h("img", { src: "/app/icon.svg", alt: "", width: 40, height: 40 }),
     session.problems.length > 0 && h("div", { className: "alert" }, h("div", {}, h("strong", {}, "This worker is not fully set up"), h("ul", {}, session.problems.map((p) => h("li", {}, p))))),
     box));
   queueMicrotask(() => (session.emailLogin ? byEmail() : byToken()));

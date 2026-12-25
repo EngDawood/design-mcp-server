@@ -1,5 +1,5 @@
 /** API keys on /mcp: who may call, and one count per tool call. */
-import { TOOLS } from "../frontend/catalog.js";
+import { TOOLS } from "./catalog.js";
 import { headerToken, isAdminToken } from "./auth.js";
 import { type Background, json, KEY_PREFIX, store, type WorkerEnv } from "./env.js";
 import type { UsageEvent } from "./store.js";

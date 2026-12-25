@@ -13,8 +13,8 @@ const start = async (options?: Options) => {
 };
 afterEach(async () => { await Promise.all(running.splice(0).map((w) => w.stop())); });
 
-const AUTH = "/dashboard/auth";
-const KEYS = "/dashboard/api/keys";
+const AUTH = "/app/auth";
+const KEYS = "/app/api/keys";
 const browser = (w: TestWorker) => ({ authorization: "", origin: w.origin });
 const cookieOf = (res: { headers: Headers }) => res.headers.get("set-cookie")!.split(";")[0]!;
 const ask = (w: TestWorker, email = "boss@example.com", ip = "1.1.1.1") =>
@@ -97,8 +97,8 @@ describe("by token", () => {
     expect((await w.request("POST", `${AUTH}/token`, { token: "wrong" }, browser(w))).status).toBe(401);
     const login = async () => ({ ...browser(w), cookie: cookieOf(await w.request("POST", `${AUTH}/token`, { token: ADMIN }, browser(w))) });
     const [one, two] = [await login(), await login()];
-    expect((await w.request("GET", "/dashboard/api/sessions", undefined, two)).json.sessions).toHaveLength(2);
-    await w.request("DELETE", "/dashboard/api/sessions", undefined, two);
+    expect((await w.request("GET", "/app/api/sessions", undefined, two)).json.sessions).toHaveLength(2);
+    await w.request("DELETE", "/app/api/sessions", undefined, two);
     expect((await w.request("GET", KEYS, undefined, one)).status).toBe(401);
     expect((await w.request("GET", KEYS, undefined, two)).status).toBe(200);
   });

@@ -6,7 +6,7 @@ let w: TestWorker;
 beforeEach(async () => { w = await startWorker(); });
 afterEach(() => w.stop());
 
-const KEYS = "/dashboard/api/keys";
+const KEYS = "/app/api/keys";
 
 describe("calling /mcp", () => {
   test("clients without a key keep working, and are counted", async () => {
