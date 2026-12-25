@@ -1,8 +1,9 @@
 /**
- * Copied from asset-finder-mcp (MIT, Erfangit23) — see THIRD_PARTY.md.
+ * Adapted from asset-finder-mcp (MIT, Erfangit23) — see THIRD_PARTY.md.
  */
-import type { Asset, Provider, SearchParams, SearchResult } from "../types.js";
+import type { Asset, LicenseType, Provider, SearchParams, SearchResult } from "../types.js";
 import { LRUCache } from "../utils/cache.js";
+import { globalFetch, type FetchDeps, type FetchLike } from "../utils/fetch.js";
 
 /**
  * Iconify provider — 200,000+ icons across 150+ icon sets.
@@ -13,39 +14,73 @@ import { LRUCache } from "../utils/cache.js";
 const API_BASE = "https://api.iconify.design";
 const CACHE = new LRUCache<SearchResult>(300, 30 * 60 * 1000); // 30 min cache
 
+/** "prefix:name", the only shape Iconify gives an icon. */
+const ICON_NAME = /^([a-z0-9]+(?:-[a-z0-9]+)*):([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
 interface IconifyCollection {
-  prefix: string;
   name: string;
   total: number;
   license?: { title: string; spdx?: string; url?: string };
 }
 
+type IconifyCollections = Record<string, IconifyCollection | undefined>;
+
 interface IconifySearchResponse {
   icons: string[];
-  limit: number;
-  start: number;
   total: number;
-  collections?: Record<string, IconifyCollection>;
+  collections?: IconifyCollections;
 }
 
-function mapLicense(license?: { title: string; spdx?: string; url?: string }): {
-  license: import("../types.js").LicenseType;
-  licenseUrl?: string;
-} {
-  if (!license) return { license: "unknown" };
-  const spdx = license.spdx?.toLowerCase() ?? "";
-  if (spdx.includes("mit")) return { license: "mit", licenseUrl: license.url };
-  if (spdx.includes("cc0")) return { license: "cc0", licenseUrl: license.url };
-  if (spdx.includes("cc-by-nc")) return { license: "cc-by-nc", licenseUrl: license.url };
-  if (spdx.includes("cc-by-sa")) return { license: "cc-by-sa", licenseUrl: license.url };
-  if (spdx.includes("cc-by")) return { license: "cc-by", licenseUrl: license.url };
-  if (license.title.toLowerCase().includes("open source")) return { license: "free-for-commercial", licenseUrl: license.url };
-  return { license: "unknown", licenseUrl: license.url };
+interface IconifyIconData {
+  icons?: Record<string, unknown>;
+  aliases?: Record<string, unknown>;
+}
+
+/**
+ * SPDX id → unified license, first match wins. Open-source licenses without
+ * an enum value of their own permit commercial use, as on Wikimedia; the
+ * exact name stays in the asset's description.
+ */
+const LICENSES: [RegExp, LicenseType][] = [
+  [/^mit/i, "mit"],
+  [/^(cc0|unlicense)/i, "cc0"],
+  [/^cc-by-nc/i, "cc-by-nc"],
+  [/^cc-by-sa/i, "cc-by-sa"],
+  [/^cc-by/i, "cc-by"],
+  [/^(apache|isc|bsd|mpl|ofl|l?gpl)/i, "free-for-commercial"],
+];
+
+function toAsset(iconName: string, collection: IconifyCollection | undefined): Asset {
+  const url = `${API_BASE}/${iconName}.svg`;
+  const prefix = iconName.split(":")[0]!;
+  const license = collection?.license;
+  return {
+    id: `iconify:${iconName}`,
+    type: "icon",
+    title: iconName,
+    description: collection
+      ? `${collection.name} icon set${license ? ` (${license.title})` : ""}`
+      : undefined,
+    url,
+    previewUrl: `${url}?color=%236667eb`,
+    downloadUrl: url,
+    format: "svg",
+    source: "Iconify",
+    sourceUrl: `https://icon-sets.iconify.design/${prefix}/`,
+    license: LICENSES.find(([spdx]) => spdx.test(license?.spdx ?? ""))?.[1] ?? "unknown",
+    licenseUrl: license?.url,
+    tags: [prefix],
+  };
 }
 
 export class IconifyProvider implements Provider {
   name = "iconify";
   available = true;
+  private fetchFn: FetchLike;
+
+  constructor(deps: FetchDeps = {}) {
+    this.fetchFn = deps.fetchFn ?? globalFetch;
+  }
 
   async search(params: SearchParams): Promise<SearchResult> {
     const { query, limit = 20, offset = 0 } = params;
@@ -54,44 +89,15 @@ export class IconifyProvider implements Provider {
     const cached = CACHE.get(cacheKey);
     if (cached) return cached;
 
-    const url = new URL(`${API_BASE}/search`);
-    url.searchParams.set("query", query);
-    url.searchParams.set("limit", String(limit));
-    url.searchParams.set("start", String(offset));
-    url.searchParams.set("includeCollections", "true");
-
-    const res = await fetch(url.toString());
-    if (!res.ok) {
-      throw new Error(`Iconify API error: ${res.status} ${res.statusText}`);
-    }
-
-    const data = (await res.json()) as IconifySearchResponse;
-    const collections = data.collections ?? {};
-
-    const assets: Asset[] = data.icons.map((iconName) => {
-      const prefix = iconName.split(":")[0] ?? "";
-      const collection = collections[prefix];
-      const { license, licenseUrl } = mapLicense(collection?.license);
-
-      return {
-        id: `iconify:${iconName}`,
-        type: "icon" as const,
-        title: iconName,
-        description: collection ? `${collection.name} icon set` : undefined,
-        url: `${API_BASE}/${iconName}.svg`,
-        previewUrl: `${API_BASE}/${iconName}.svg?color=%236667eb`,
-        downloadUrl: `${API_BASE}/${iconName}.svg`,
-        format: "svg" as const,
-        source: "Iconify",
-        sourceUrl: collection ? `https://icon-sets.iconify.design/${prefix}/` : "https://iconify.design",
-        license,
-        licenseUrl,
-        tags: [prefix ?? ""],
-      };
+    const data = await this.getJson<IconifySearchResponse>("/search", {
+      query,
+      limit: String(limit),
+      start: String(offset),
     });
+    if (!data) throw new Error("Iconify API error: 404");
 
     const result: SearchResult = {
-      assets,
+      assets: data.icons.map((icon) => toAsset(icon, data.collections?.[icon.split(":")[0]!])),
       total: data.total,
       provider: this.name,
       query,
@@ -102,19 +108,23 @@ export class IconifyProvider implements Provider {
   }
 
   async getById(id: string): Promise<Asset | null> {
-    if (!id.startsWith("iconify:")) return null;
-    const iconName = id.replace("iconify:", "");
-    return {
-      id,
-      type: "icon",
-      title: iconName,
-      url: `${API_BASE}/${iconName}.svg`,
-      previewUrl: `${API_BASE}/${iconName}.svg?color=%236667eb`,
-      downloadUrl: `${API_BASE}/${iconName}.svg`,
-      format: "svg",
-      source: "Iconify",
-      sourceUrl: "https://iconify.design",
-      license: "unknown",
-    };
+    const iconName = id.replace(/^iconify:/, "");
+    const [, prefix, name] = ICON_NAME.exec(iconName) ?? [];
+    if (!prefix || !name) return null;
+
+    const [data, collections] = await Promise.all([
+      this.getJson<IconifyIconData>(`/${prefix}.json`, { icons: name }),
+      this.getJson<IconifyCollections>("/collections", { prefixes: prefix }),
+    ]);
+    if (!data?.icons?.[name] && !data?.aliases?.[name]) return null;
+    return toAsset(iconName, collections?.[prefix]);
+  }
+
+  /** Null on 404: that is how Iconify says an icon set does not exist. */
+  private async getJson<T>(path: string, params: Record<string, string>): Promise<T | null> {
+    const res = await this.fetchFn(`${API_BASE}${path}?${new URLSearchParams(params)}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Iconify API error: ${res.status} ${res.statusText}`);
+    return (await res.json()) as T;
   }
 }

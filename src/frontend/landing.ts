@@ -43,7 +43,7 @@ export function landingPage(env: ProviderEnv, origin: string): string {
 <h1>${esc(SERVER_NAME)}</h1>
 <p>A multi-provider <strong>design-asset MCP server</strong> on Cloudflare Workers.
 One MCP endpoint serves icons, illustrations, stock photos, logos and emoji from
-ten sources, each hidden behind a single provider seam.</p>
+${providers.length} sources, each hidden behind a single provider seam.</p>
 
 <p><span class="badge">● Live</span> <span class="muted">version ${esc(VERSION)}</span></p>
 

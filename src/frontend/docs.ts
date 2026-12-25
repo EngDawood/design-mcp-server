@@ -16,6 +16,7 @@ const SECRETS: { env: string; provider: string }[] = [
   { env: "UNSPLASH_ACCESS_KEY", provider: "unsplash" },
   { env: "PIXABAY_API_KEY", provider: "pixabay" },
   { env: "LOGO_DEV_TOKEN", provider: "logo-dev" },
+  { env: "LOGO_DEV_SECRET_KEY", provider: "logo-dev name search (optional)" },
 ];
 
 export function docsPage(origin: string): string {
@@ -49,8 +50,8 @@ ready on the deployment, then search with <code>search_icons</code>,
 page.</p>
 
 <h2>Provider secrets</h2>
-<p>Five providers need an API key; the other five (iconify, svgrepo,
-openmoji, wikimedia, storyset) are keyless. Keys are Worker secrets, read
+<p>Five providers need an API key; the other six (iconify, svgrepo,
+openmoji, wikimedia, storyset, flaticon-web) are keyless. Keys are Worker secrets, read
 per request through <code>loadConfig(env)</code> in
 <code>src/config.ts</code> — never committed. A missing key only marks its
 provider <em>Not configured</em>; the server stays up.</p>

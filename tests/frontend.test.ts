@@ -39,9 +39,9 @@ describe("landing page", () => {
   test("landing shows live provider counts computed from the registry", async () => {
     const res = handleFrontend("/", {}, ORIGIN, BROWSER_ACCEPT);
     const html = await res!.text();
-    // Empty env: 10 registered providers, 5 keyless ones ready.
-    expect(html).toContain("10 providers");
-    expect(html).toContain("5 ready");
+    // Empty env: 11 registered providers, 6 keyless ones ready.
+    expect(html).toContain("11 providers");
+    expect(html).toContain("6 ready");
   });
 });
 
@@ -101,8 +101,8 @@ describe("providers page", () => {
       BROWSER_ACCEPT,
     )!.text();
     // With the key set, one more provider is ready than without it.
-    expect(withKey).toContain("6 of 10 providers are ready");
-    expect(noKey).toContain("5 of 10 providers are ready");
+    expect(withKey).toContain("7 of 11 providers are ready");
+    expect(noKey).toContain("6 of 11 providers are ready");
   });
 
   test("seam metadata shows: svgrepo carries its experimental note", async () => {
