@@ -121,7 +121,7 @@ describe("tools page", () => {
     expect(html).toContain('data-page="tools"');
     for (const name of [
       "search_icons", "search_vectors", "search_stock_photos", "search_emoji",
-      "search_logos", "suggest_asset", "get_asset", "list_providers",
+      "search_logos", "suggest_asset", "get_asset", "get_svg", "list_providers",
       "storyset_search", "storyset_get_illustration", "storyset_download",
       "storyset_extract_palette", "storyset_recolor_svg",
     ]) {

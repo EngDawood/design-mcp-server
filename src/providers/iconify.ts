@@ -51,7 +51,8 @@ const LICENSES: [RegExp, LicenseType][] = [
 ];
 
 function toAsset(iconName: string, collection: IconifyCollection | undefined): Asset {
-  const url = `${API_BASE}/${iconName}.svg`;
+  // "/mdi/home.svg": the "mdi:home" form is a 404 here.
+  const url = `${API_BASE}/${iconName.replace(":", "/")}.svg`;
   const prefix = iconName.split(":")[0]!;
   const license = collection?.license;
   return {

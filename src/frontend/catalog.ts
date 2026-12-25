@@ -111,6 +111,17 @@ export const TOOLS: ToolDoc[] = [
     example: '{ "id": "iconify:mdi:home" }',
   },
   {
+    name: "get_svg",
+    group: "cross-provider",
+    description:
+      "Get the SVG markup of an asset by its ID, ready to paste into HTML or JSX. Best for icons, emoji and simple vectors; a file over 50,000 characters (many illustrations) returns its link instead. Use get_asset for links and metadata.",
+    params: [
+      { name: "id", type: "string", required: true, description: "Asset ID from a search result (e.g. 'iconify:mdi:home', 'wikimedia:File:Arrow.svg')" },
+      { name: "color", type: "string", required: false, description: "Hex color for single-color icons (replaces currentColor). Files with fixed colors stay unchanged; recolor Storyset files with storyset_recolor_svg" },
+    ],
+    example: '{ "id": "iconify:mdi:home", "color": "#3498db" }',
+  },
+  {
     name: "list_providers",
     group: "cross-provider",
     description:

@@ -8,7 +8,7 @@ describe("formatAssetForAI", () => {
       id: "iconify:mdi:home",
       type: "icon",
       title: "mdi:home",
-      url: "https://api.iconify.design/mdi:home.svg",
+      url: "https://api.iconify.design/mdi/home.svg",
       format: "svg",
       source: "Iconify",
       license: "unknown",
@@ -17,7 +17,7 @@ describe("formatAssetForAI", () => {
     const formatted = formatAssetForAI(asset);
     expect(formatted).toContain("[ICON]");
     expect(formatted).toContain("mdi:home");
-    expect(formatted).toContain("https://api.iconify.design/mdi:home.svg");
+    expect(formatted).toContain("https://api.iconify.design/mdi/home.svg");
     expect(formatted).toContain("Format: svg");
   });
 
@@ -51,9 +51,9 @@ describe("formatAssetForAI", () => {
       id: "iconify:mdi:home",
       type: "icon",
       title: "mdi:home",
-      url: "https://api.iconify.design/mdi:home.svg",
-      downloadUrl: "https://api.iconify.design/mdi:home.svg",
-      previewUrl: "https://api.iconify.design/mdi:home.svg?color=red",
+      url: "https://api.iconify.design/mdi/home.svg",
+      downloadUrl: "https://api.iconify.design/mdi/home.svg",
+      previewUrl: "https://api.iconify.design/mdi/home.svg?color=red",
       format: "svg",
       source: "Iconify",
       license: "mit",
@@ -101,7 +101,7 @@ describe("formatSearchResultsForAI", () => {
           id: "iconify:mdi:home",
           type: "icon",
           title: "mdi:home",
-          url: "https://api.iconify.design/mdi:home.svg",
+          url: "https://api.iconify.design/mdi/home.svg",
           format: "svg",
           source: "Iconify",
           license: "unknown",

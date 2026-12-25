@@ -11,14 +11,12 @@
  * extmetadata licensing) is hidden behind `searchAssets` / `getAsset`.
  *
  * Fetch is injected (`deps.fetchFn`) so tests exercise this seam without
- * the network; in the Worker it defaults to the global fetch.
+ * the network; in the Worker it defaults to globalFetch.
  */
 import type { Asset, LicenseType } from "../types.js";
+import { globalFetch, type FetchLike } from "../utils/fetch.js";
 
-export type FetchLike = (
-  input: string,
-  init?: { headers?: Record<string, string> }
-) => Promise<Response>;
+export type { FetchLike };
 
 export interface CommonsDeps {
   fetchFn?: FetchLike;
@@ -60,7 +58,7 @@ async function queryApi(
   params: Record<string, string>,
   deps: CommonsDeps
 ): Promise<CommonsPage[]> {
-  const fetchFn = deps.fetchFn ?? (globalThis.fetch as FetchLike);
+  const fetchFn = deps.fetchFn ?? globalFetch;
   const response = await fetchFn(apiUrl(params), {
     headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
   });

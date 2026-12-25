@@ -26,7 +26,7 @@ src/
   utils/
     cache.ts             LRU cache (from asset-finder-mcp)
     color.ts             colorFamily — any hex to a shared color name
-    fetch.ts             FetchDeps — the injectable fetch providers share
+    fetch.ts             globalFetch — every request goes through it, with a 10-second timeout; FetchDeps to inject a fake
     license-filter.ts    License / format / color filters
     normalize.ts         AI-friendly result formatting
   tools/                 Cross-provider tools (from asset-finder-mcp, adapted)
@@ -34,7 +34,9 @@ src/
     search-tools.ts      search_icons, search_logos, search_stock_photos, search_vectors, search_emoji
     suggest-asset.ts     suggest_asset — natural-language search across providers
     suggest-plan.ts      planSuggestion — sentence → asset types + wordings to try
-    get-asset.ts         get_asset — resolve "<provider>:<id>" to full details
+    asset-lookup.ts      lookupAsset — resolve "<provider>:<id>" through the seam
+    get-asset.ts         get_asset — full details and links
+    get-svg.ts           get_svg — the SVG markup itself, optionally colored
     list-providers.ts    list_providers — every provider + availability + notes
   providers/
     registry.ts          createProviders(config) — the one list; one entry per provider
@@ -93,7 +95,8 @@ keyless SVG source on this server.
 
 Cross-provider: `search_icons` (Iconify + Flaticon), `search_vectors`
 (Wikimedia Commons + SVG Repo), `search_emoji`, `search_logos`,
-`search_stock_photos`, `suggest_asset`, `get_asset`, `list_providers`.
+`search_stock_photos`, `suggest_asset`, `get_asset`, `get_svg`,
+`list_providers`.
 
 Storyset native (via the escape hatch): `storyset_search`,
 `storyset_get_illustration`, `storyset_download`,
@@ -107,6 +110,10 @@ as error results carrying `{ "error": string }`. A recolored Storyset file is
 linked as `/f/recolor.svg?src=…&map=…` on this deployment, which rebuilds it
 on request (`PROVIDER_ROUTES` in `src/providers/registry.ts`).
 
+`get_svg` returns the markup as its first text and the license as its
+second. It refuses files over 50,000 characters and files with markup that
+can run code (scripts, event handlers, embedded HTML).
+
 ## Develop
 
 Requires Node ≥ 20 (`.nvmrc` pins 22; Wrangler 4 needs it) and Bun.
@@ -116,6 +123,7 @@ bun install
 bun test              # full suite
 bun run typecheck     # tsc --noEmit
 bun run dev           # wrangler dev (local Worker)
+bun run check:live [origin]  # ask the deployed server for real assets
 bun run build:openmoji  # regenerate the bundled emoji index after bumping its version
 ```
 
@@ -138,6 +146,14 @@ MCP client config once deployed:
 ```json
 { "mcpServers": { "design-mcp-server": { "url": "https://design-mcp-server.<account>.workers.dev/mcp" } } }
 ```
+
+### Daily live check
+
+`.github/workflows/live-check.yml` runs `scripts/live-check.ts` against
+production every day at 03:23 UTC (or by hand from the Actions tab) and
+fails when a source that should work does not. Sources that refuse requests
+at times (Wikimedia search, SVG Repo, flaticon-web) only show as warnings.
+Providers that need a key are included once the deployment has one.
 
 ## Previews
 

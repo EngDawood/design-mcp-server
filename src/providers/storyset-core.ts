@@ -11,6 +11,7 @@
  */
 import type { Asset } from "../types.js";
 import { toHex } from "../utils/color.js";
+import { globalFetch } from "../utils/fetch.js";
 
 export const BASE = "https://storyset.com";
 export const ASSET_HOST = "stories.freepiklabs.com";
@@ -36,14 +37,8 @@ const FETCH_HEADERS = {
   "Accept-Language": "en-US,en;q=0.9",
 };
 
-const TIMEOUT_MS = 30_000;
-
 async function fetchPage(url: string): Promise<{ status: number; html: string }> {
-  const res = await fetch(url, {
-    headers: FETCH_HEADERS,
-    redirect: "follow",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const res = await globalFetch(url, { headers: FETCH_HEADERS, redirect: "follow" });
   return { status: res.status, html: await res.text() };
 }
 
@@ -393,11 +388,7 @@ export async function downloadAsset(assetUrl: string, opts: AssetOptions = {}) {
   if (recolor && !isSvgUrl(assetUrl)) {
     return { error: "recolor_unsupported" as const, detail: "recolor only works for SVG" };
   }
-  const res = await fetch(assetUrl, {
-    headers: FETCH_HEADERS,
-    redirect: "follow",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const res = await globalFetch(assetUrl, { headers: FETCH_HEADERS, redirect: "follow" });
   if (!res.ok) throw new Error(`asset download failed with HTTP ${res.status}`);
   const base = {
     filename: safeFilename(assetUrl),
