@@ -23,4 +23,6 @@
   // Plain vars (wrangler vars, not secrets):
   // - PUBLIC_ORIGIN (optional; origin used in links to recolored Storyset
   //   files, defaults to the origin of the request)
+  // - EXPERIMENTAL_PROVIDERS (optional; "svgrepo,flaticon-web" turns on those
+  //   off-by-default providers)
 }

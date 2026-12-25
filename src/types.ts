@@ -106,4 +106,6 @@ export interface ProviderConfig {
   logoDevSecretKey?: string;
   /** [design-mcp-server] Flaticon API key (env FLATICON_API_KEY). */
   flaticonApiKey?: string;
+  /** [design-mcp-server] Names of the off-by-default providers to turn on (env EXPERIMENTAL_PROVIDERS). */
+  experimentalProviders?: string[];
 }

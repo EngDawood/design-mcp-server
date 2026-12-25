@@ -43,8 +43,8 @@ describe("flaticonWebProvider — the unified seam", () => {
     expect(provider.note).toContain("no API key");
   });
 
-  test("the registry lists flaticon-web, ready without any config", () => {
-    const found = createProviders(loadConfig({})).find((p) => p.name === "flaticon-web");
+  test("the registry lists flaticon-web, ready once opted in, without a key", () => {
+    const found = createProviders(loadConfig({ EXPERIMENTAL_PROVIDERS: "flaticon-web" })).find((p) => p.name === "flaticon-web");
     expect(found).toBeDefined();
     expect(found!.available).toBe(true);
     expect(found!.note).toContain("Experimental");

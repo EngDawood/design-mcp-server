@@ -50,16 +50,21 @@ ready on the deployment, then search with <code>search_icons</code>,
 page.</p>
 
 <h2>Provider secrets</h2>
-<p>Five providers need an API key; the other six (iconify, svgrepo,
-openmoji, wikimedia, storyset, flaticon-web) are keyless. Keys are Worker secrets, read
+<p>Five providers need an API key; iconify, openmoji, wikimedia and
+storyset are keyless. Keys are Worker secrets, read
 per request through <code>loadConfig(env)</code> in
 <code>src/config.ts</code> — never committed. A missing key only marks its
 provider <em>Not configured</em>; the server stays up.</p>
 <table><thead><tr><th>Secret</th><th>Enables</th></tr></thead><tbody>${secretRows}</tbody></table>
 <pre>${esc(secretCommands)}</pre>
-<p class="muted">One optional plain variable (not a secret):
+<p class="muted">An optional plain variable (not a secret):
 <code>PUBLIC_ORIGIN</code> — the origin used in links to recolored Storyset
 files. It defaults to the origin of the request.</p>
+<p>Two experimental providers, <code>svgrepo</code> and
+<code>flaticon-web</code>, are off by default because their sites refuse most
+requests from servers. To turn them on, set the variable
+<code>EXPERIMENTAL_PROVIDERS</code> under <code>vars</code> in
+<code>wrangler.jsonc</code> to their names, separated by commas.</p>
 
 <h2>Architecture</h2>
 <ul>

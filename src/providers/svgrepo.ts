@@ -55,7 +55,7 @@ export class SVGRepoProvider implements Provider {
    * flagged experimental — do not rely on it as a stable source.
    */
   note =
-    "Experimental: SVG Repo exposes no official API — this provider uses its undocumented /api/v1/search endpoint, which may break or be blocked without notice. Wikimedia Commons is the stable keyless SVG source on this server.";
+    "Experimental: SVG Repo exposes no official API — this provider uses its undocumented /api/v1/search endpoint, which may break or be blocked without notice. Wikimedia Commons is the official keyless SVG source on this server. Off by default: add \"svgrepo\" to EXPERIMENTAL_PROVIDERS to turn it on.";
 
   async search(params: SearchParams): Promise<SearchResult> {
     const { query, limit = 20, offset = 0 } = params;

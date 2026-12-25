@@ -32,7 +32,7 @@ export class FlaticonWebProvider implements Provider {
   description =
     "Millions of icons from Flaticon via its public web pages — EXPERIMENTAL keyless access, no API key";
   note =
-    "Experimental: unofficial web access, no API key — parses flaticon.com's public search pages and builds image URLs from its public CDN pattern (PNG only; SVG stays behind Flaticon's gated download flow). The site's bot filter blocks many networks outright and the undocumented markup can change or break at any time. Attribution to each icon's author is required under the Flaticon License; prefer the flaticon provider (official API) when a key is available.";
+    "Experimental: unofficial web access, no API key — parses flaticon.com's public search pages and builds image URLs from its public CDN pattern (PNG only; SVG stays behind Flaticon's gated download flow). The site's bot filter blocks many networks outright and the undocumented markup can change or break at any time. Attribution to each icon's author is required under the Flaticon License; prefer the flaticon provider (official API) when a key is available. Off by default: add \"flaticon-web\" to EXPERIMENTAL_PROVIDERS to turn it on.";
 
   constructor(private deps: FlaticonWebDeps = {}) {}
 

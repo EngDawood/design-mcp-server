@@ -73,7 +73,7 @@ describe("createDesignServer", () => {
     }
     expect(text).toContain("- flaticon [NOT CONFIGURED]");
     expect(text).toContain("FLATICON_API_KEY");
-    expect(text).toContain("Total: 11 providers (6 ready)");
+    expect(text).toContain("Total: 11 providers (4 ready)");
     await client.close();
   });
 
@@ -87,8 +87,16 @@ describe("createDesignServer", () => {
   test("list_providers flags flaticon-web as experimental", async () => {
     const client = await connectClient();
     const text = await callText(client, "list_providers");
-    expect(text).toContain("- flaticon-web [READY]");
+    expect(text).toContain("- flaticon-web [NOT CONFIGURED]");
     expect(text).toContain("Experimental: unofficial web access, no API key");
+    await client.close();
+  });
+
+  test("EXPERIMENTAL_PROVIDERS turns svgrepo on", async () => {
+    const client = await connectClient({ EXPERIMENTAL_PROVIDERS: "svgrepo" });
+    const text = await callText(client, "list_providers");
+    expect(text).toContain("- svgrepo [READY]");
+    expect(text).toContain("- flaticon-web [NOT CONFIGURED]");
     await client.close();
   });
 
@@ -96,7 +104,7 @@ describe("createDesignServer", () => {
     const client = await connectClient({ FLATICON_API_KEY: "test-key" });
     const text = await callText(client, "list_providers");
     expect(text).toContain("- flaticon [READY]");
-    expect(text).toContain("Total: 11 providers (7 ready)");
+    expect(text).toContain("Total: 11 providers (5 ready)");
     await client.close();
   });
 });

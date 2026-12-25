@@ -62,7 +62,7 @@ Machine-readable service info is still available at <code>/</code> with
 <div class="grid">
   <div class="card"><strong>${providers.length} providers</strong><br>
     <span class="muted">${ready} ready on this deployment — the rest need a
-    Worker secret (see <a href="/docs">Docs</a>).</span></div>
+    key or are off by default (see <a href="/docs">Docs</a>).</span></div>
   <div class="card"><strong>${TOOLS.length} tools</strong><br>
     <span class="muted">Cross-provider search/get tools plus Storyset's native
     tools. Full catalog on <a href="/tools">Tools</a>.</span></div>
