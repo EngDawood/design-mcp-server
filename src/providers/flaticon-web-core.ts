@@ -28,14 +28,11 @@
  * Asset keeps the license + license URL via the adapter.
  */
 import { FLATICON_LICENSE_URL } from "./flaticon-core.js";
+import { globalFetch, type FetchLike } from "../utils/fetch.js";
 
 export { FLATICON_LICENSE_URL };
 
-/** Fetch implementation shape (the global fetch, or a test fake). */
-export type FetchLike = (
-  input: string,
-  init?: { method?: string; headers?: Record<string, string> },
-) => Promise<Response>;
+export type { FetchLike };
 
 export class FlaticonWebError extends Error {
   readonly status?: number;
@@ -252,7 +249,7 @@ export async function searchIcons(
   query: string,
   opts: SearchIconsOptions = {},
 ): Promise<FlaticonWebSearchResult> {
-  const fetchFn = opts.fetchFn ?? fetch;
+  const fetchFn = opts.fetchFn ?? globalFetch;
   const params = new URLSearchParams({ word: query });
   if (opts.page !== undefined) params.set("page", String(opts.page));
   const url = `${FLATICON_WEB_BASE}/search?${params}`;
@@ -309,7 +306,7 @@ export async function getIcon(
   iconId: number | string,
   opts: GetIconOptions = {},
 ): Promise<FlaticonWebIconDetail | null> {
-  const fetchFn = opts.fetchFn ?? fetch;
+  const fetchFn = opts.fetchFn ?? globalFetch;
   const id = Number(iconId);
   const imageUrl = cdnPngUrl(id, FLATICON_CDN_MAX_SIZE);
 

@@ -3,6 +3,7 @@
  */
 import type { Asset, Provider, SearchParams, SearchResult } from "../types.js";
 import { LRUCache } from "../utils/cache.js";
+import { globalFetch } from "../utils/fetch.js";
 
 /**
  * SVG Repo provider — 500,000+ open-licensed SVGs.
@@ -69,7 +70,7 @@ export class SVGRepoProvider implements Provider {
     url.searchParams.set("per_page", String(limit));
     url.searchParams.set("page", String(page));
 
-    const res = await fetch(url.toString());
+    const res = await globalFetch(url.toString());
     if (!res.ok) {
       throw new Error(`SVG Repo API error: ${res.status} ${res.statusText}`);
     }

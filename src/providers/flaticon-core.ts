@@ -25,6 +25,7 @@
  * use with attribution; the author name is always kept on the Asset).
  */
 import type { Asset, LicenseType } from "../types.js";
+import { globalFetch, type FetchLike } from "../utils/fetch.js";
 
 export const FLATICON_LICENSE_URL = "https://www.flaticon.com/legal";
 
@@ -36,7 +37,7 @@ export function flaticonLicense(): LicenseType {
 export const FLATICON_API_BASE = "https://api.flaticon.com/v3";
 
 /** Fetch implementation shape (the global fetch, or a test fake). */
-export type FetchLike = typeof fetch;
+export type { FetchLike };
 
 export interface CachedToken {
   token: string;
@@ -111,7 +112,7 @@ async function authenticate(apiKey: string, fetchImpl: FetchLike, nowMs: number)
  */
 export async function getToken(apiKey: string, deps: FlaticonDeps = {}): Promise<string> {
   if (!apiKey) throw new FlaticonError("Flaticon API key is required");
-  const fetchImpl = deps.fetch ?? fetch;
+  const fetchImpl = deps.fetch ?? globalFetch;
   const cache = deps.cache ?? defaultCache;
   const now = deps.now ?? Date.now;
 
@@ -132,7 +133,7 @@ async function withAuth<T>(
   deps: FlaticonDeps,
   run: (token: string, fetchImpl: FetchLike) => Promise<{ status: number; value: T }>,
 ): Promise<T> {
-  const fetchImpl = deps.fetch ?? fetch;
+  const fetchImpl = deps.fetch ?? globalFetch;
   const cache = deps.cache ?? defaultCache;
 
   const first = await run(await getToken(apiKey, deps), fetchImpl);
