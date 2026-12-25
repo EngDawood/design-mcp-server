@@ -4,10 +4,32 @@
   // Deploy: bun run deploy (wrangler deploy). Node >= 20 required (.nvmrc pins 22).
   "name": "design-mcp-server",
   "preview_urls": true,
-  "main": "src/worker.ts",
+  "main": "src/entry.ts",
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  // The dashboard's page. Every file in it is public; _headers holds its
+  // security headers. Its data comes from /dashboard/api, behind the login.
+  "assets": { "directory": "./src/dashboard/app", "base_path": "/dashboard" },
+  // The dashboard's data: API keys (encrypted), usage counts, logins.
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  // Deployed tags stay as they are; a change to the classes is a new tag.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // `wrangler preview` (pull requests): each preview gets a STORE of its own
+  // and takes no other setting from production.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] }
+  },
+  "vars": {
+    // "true": only clients with an API key from the dashboard can use /mcp.
+    // Off, every client works and the ones without a key are counted together.
+    "REQUIRE_API_KEY": "false"
+    // Login codes by email, instead of only ADMIN_TOKEN. Needs a domain that is
+    // enabled for Cloudflare Email Sending in the account of this Worker, and
+    // "send_email": [{ "name": "EMAIL" }] next to "vars":
+    // "ADMIN_EMAILS": "me@example.com",       (comma separated; each sees and changes everything)
+    // "LOGIN_FROM": "login@example.com"
+  },
   "observability": {
     "enabled": true,
     "issues": {
@@ -20,6 +42,8 @@
   // - FLATICON_API_KEY (Flaticon provider)
   // - PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, PIXABAY_API_KEY (stock photos)
   // - LOGO_DEV_TOKEN, and optionally LOGO_DEV_SECRET_KEY (Logo.dev provider)
+  // Dashboard secrets (wrangler secret put), see "Dashboard" in README.md:
+  // - ADMIN_TOKEN, ENCRYPTION_KEY
   // Plain vars (wrangler vars, not secrets):
   // - PUBLIC_ORIGIN (optional; origin used in links to recolored Storyset
   //   files, defaults to the origin of the request)

@@ -49,6 +49,14 @@ ready on the deployment, then search with <code>search_icons</code>,
 <code>get_asset</code>. The full catalog is on the <a href="/tools">Tools</a>
 page.</p>
 
+<h2>API keys</h2>
+<p>The owner of the server creates API keys in the
+<a href="/dashboard/">Dashboard</a>. Send one as
+<code>Authorization: Bearer &lt;key&gt;</code>, or as
+<code>?token=&lt;key&gt;</code> from a client that only takes a URL. A key is
+optional unless the variable <code>REQUIRE_API_KEY</code> is on; a call
+without a working key is then answered with status 401.</p>
+
 <h2>Provider secrets</h2>
 <p>Five providers need an API key; iconify, openmoji, wikimedia and
 storyset are keyless. Keys are Worker secrets, read
@@ -85,6 +93,8 @@ requests from servers. To turn them on, set the variable
   <li><code>src/frontend/</code> — these pages: one small interface,
   <code>handleFrontend(path, env, origin, accept)</code>, returning a
   Response or null for non-frontend paths.</li>
+  <li><code>src/dashboard/</code> — login, API keys, usage and the state of
+  the sources; its data is one SQLite Durable Object.</li>
 </ul>
 
 <h2>Adding a provider</h2>

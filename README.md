@@ -18,6 +18,7 @@ Acknowledgements at the end of this file.
 
 ```
 src/
+  entry.ts               What Wrangler deploys: worker.ts + the dashboard's Durable Object
   worker.ts              HTTP entry: /, /health, /mcp (stateless Streamable HTTP), /api/providers
   server.ts              createDesignServer(env) — cross-provider tools + provider escape hatches
   config.ts              loadConfig(env) — provider keys from the Worker env, per request
@@ -50,7 +51,12 @@ src/
     unsplash.ts          Unsplash (from asset-finder-mcp)
     pixabay.ts           Pixabay (from asset-finder-mcp)
     logo-dev.ts          Logo.dev (from asset-finder-mcp)
-tests/                   bun test — seams: utils, provider cores, registry, MCP server
+  dashboard/             Login, API keys, usage, sources (see Dashboard)
+    index.ts             handleDashboard + withApiKeys — all that worker.ts knows of it
+    store.ts             All its data, in one SQLite Durable Object
+    app/                 Its page: plain JavaScript modules, no build step, all public
+tests/                   bun test — seams: utils, provider cores, registry, MCP server,
+                         and the bundled Worker over HTTP (tests/dashboard/)
 ```
 
 A **provider** is a deep module: an external source's whole contract
@@ -123,6 +129,40 @@ on request (`PROVIDER_ROUTES` in `src/providers/registry.ts`).
 second. It refuses files over 50,000 characters and files with markup that
 can run code (scripts, event handlers, embedded HTML).
 
+## Dashboard
+
+`/dashboard/` shows and manages the running server:
+
+| Page | What it does |
+|---|---|
+| Usage | Tool calls per day, by tool and by client; kept for 90 days |
+| API keys | Create, disable, expire, regenerate and delete keys |
+| Sources | Every provider, what turns it on, and a live test of each |
+| Connect | Setup for each kind of client, with the key filled in |
+| Settings | Who can use the server, who can log in, logged-in browsers |
+
+It needs two secrets. Without them the rest of the server works as before
+and the login page says what is missing:
+
+```bash
+openssl rand -base64 32 | wrangler secret put ENCRYPTION_KEY
+wrangler secret put ADMIN_TOKEN   # at least 24 random characters; you log in with it
+```
+
+Changing `ENCRYPTION_KEY` later makes the stored keys unreadable: they keep
+working, but have to be regenerated to be shown again.
+
+**Keys are optional until you say otherwise.** Clients without one keep
+working and are counted together as "Without a key". Setting
+`REQUIRE_API_KEY` to `"true"` in `wrangler.jsonc` closes `/mcp` to them; the
+daily live check then needs a key of its own in the GitHub secret
+`DESIGN_MCP_API_KEY`. A disabled, expired or deleted key is always refused.
+
+**Login by email** is built in but off: it needs a domain enabled for
+[Cloudflare Email Sending](https://developers.cloudflare.com/email-service/)
+in the account that runs this Worker. The settings are described in
+`wrangler.jsonc`.
+
 ## Develop
 
 Requires Node ≥ 20 (`.nvmrc` pins 22; Wrangler 4 needs it) and Bun.
@@ -131,7 +171,7 @@ Requires Node ≥ 20 (`.nvmrc` pins 22; Wrangler 4 needs it) and Bun.
 bun install
 bun test              # full suite
 bun run typecheck     # tsc --noEmit
-bun run dev           # wrangler dev (local Worker)
+bun run dev           # wrangler dev (local Worker); the dashboard needs ADMIN_TOKEN and ENCRYPTION_KEY in .dev.vars
 bun run check:live [origin]  # ask the deployed server for real assets
 bun run build:openmoji  # regenerate the bundled emoji index after bumping its version
 ```
@@ -169,9 +209,9 @@ deployment has them ready.
 
 Every pull request runs `.github/workflows/preview.yml`: install, `bun
 test`, and typecheck — then a **non-production preview** of the Worker is
-uploaded with `wrangler versions upload` and the workflow comments the
+deployed with `wrangler preview` and the workflow comments the
 preview URL on the PR, updating that same comment on every push. A
-version upload never promotes to production; production changes only on
+preview has its own dashboard data and never touches production, which changes only on
 merge + deploy. Previews deploy only once the owner adds
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub repo
 secrets; until then the deploy step skips gracefully and tests still

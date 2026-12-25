@@ -50,6 +50,7 @@ const NAV: { path: string; label: string; page: string }[] = [
   { path: "/tools", label: "Tools", page: "tools" },
   { path: "/playground", label: "Playground", page: "playground" },
   { path: "/docs", label: "Docs", page: "docs" },
+  { path: "/dashboard/", label: "Dashboard", page: "dashboard" }, // src/dashboard/
 ];
 
 export function layout(opts: {

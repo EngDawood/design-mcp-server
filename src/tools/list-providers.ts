@@ -46,7 +46,8 @@ export function registerListProvidersTool(server: McpServer, providers: Provider
   );
 }
 
-function getProviderInfo(name: string) {
+/** What a source offers and what turns it on. */
+export function getProviderInfo(name: string) {
   const info: Record<string, {
     description: string;
     types: string[];
