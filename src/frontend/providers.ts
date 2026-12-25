@@ -29,8 +29,8 @@ export function providersPage(env: ProviderEnv): string {
   const body = `
 <h1>Providers</h1>
 <p>${ready} of ${providers.length} providers are ready on this deployment.
-A provider whose required Worker secret is missing reports
-<em>Not configured</em> and returns empty results — it never takes the server
+A provider whose required Worker secret is missing, or that is off by default,
+reports <em>Not configured</em> and returns empty results — it never takes the server
 down. Configuration is per deployment: see <a href="/docs">Docs</a> for the
 secret list.</p>
 <div class="grid">

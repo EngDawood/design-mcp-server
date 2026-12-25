@@ -29,14 +29,20 @@ export const PROVIDER_ROUTES: Record<string, (url: URL) => Promise<Response>> = 
 };
 
 export function createProviders(config: ProviderConfig): Provider[] {
+  /** Off unless named in the config: these sources refuse most requests. */
+  const optIn = (provider: Provider): Provider => {
+    provider.available = config.experimentalProviders?.includes(provider.name) ?? false;
+    return provider;
+  };
+
   return [
     new IconifyProvider(),
-    new SVGRepoProvider(),
+    optIn(new SVGRepoProvider()),
     new OpenMojiProvider(),
     new WikimediaProvider(),
     new StorysetProvider(),
     new FlaticonProvider(config),
-    new FlaticonWebProvider(),
+    optIn(new FlaticonWebProvider()),
     new PexelsProvider(config),
     new UnsplashProvider(config),
     new PixabayProvider(config),

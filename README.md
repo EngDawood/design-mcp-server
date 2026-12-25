@@ -72,12 +72,12 @@ else lives on the two-method seam.
 | Provider | Assets | Keys | Notes |
 |---|---|---|---|
 | `iconify` | icons | — | 200+ open icon libraries via the Iconify API |
-| `svgrepo` | vectors, illustrations | — | **Experimental**: SVG Repo has no official API; this uses its undocumented endpoint (see below) |
+| `svgrepo` | vectors, illustrations | — | **Experimental, off by default**: SVG Repo has no official API; this uses its undocumented endpoint (see below) |
 | `openmoji` | emoji | — | CC BY-SA 4.0 emoji set |
 | `wikimedia` | icons, illustrations | — | Open-licensed SVGs from Wikimedia Commons, official MediaWiki API |
 | `storyset` | illustrations | — | storyset.com illustrations + native `storyset_*` tools |
 | `flaticon` | icons | `FLATICON_API_KEY` | Flaticon API v3; attribution required, author kept on every asset |
-| `flaticon-web` | icons | — | **Experimental**: parses flaticon.com's public pages (PNG only); its bot filter blocks many networks |
+| `flaticon-web` | icons | — | **Experimental, off by default**: parses flaticon.com's public pages (PNG only); its bot filter blocks many networks |
 | `pexels` | stock photos | `PEXELS_API_KEY` | |
 | `unsplash` | stock photos | `UNSPLASH_ACCESS_KEY` | |
 | `pixabay` | photos, vectors, illustrations | `PIXABAY_API_KEY` | |
@@ -88,13 +88,22 @@ Repo API: no developer documentation, the site behind a Vercel
 checkpoint, and its `/api/v1/search` endpoint undocumented (a live check
 during this migration returned HTTP 429). The provider is carried over
 from upstream because it works when the endpoint cooperates, and
-`list_providers` flags it verbatim. Wikimedia Commons is the stable
+`list_providers` flags it verbatim. Wikimedia Commons is the official
 keyless SVG source on this server.
+
+**Off by default.** `svgrepo` and `flaticon-web` refused every request
+sent from production in December 2026, so they only added error messages
+to results. To turn them on, name them in `wrangler.jsonc` (a variable set
+only in the dashboard is lost on the next deploy):
+
+```jsonc
+"vars": { "EXPERIMENTAL_PROVIDERS": "svgrepo,flaticon-web" }
+```
 
 ## Tools
 
 Cross-provider: `search_icons` (Iconify + Flaticon), `search_vectors`
-(Wikimedia Commons + SVG Repo), `search_emoji`, `search_logos`,
+(Wikimedia Commons), `search_emoji`, `search_logos`,
 `search_stock_photos`, `suggest_asset`, `get_asset`, `get_svg`,
 `list_providers`.
 
@@ -153,7 +162,8 @@ MCP client config once deployed:
 production every day at 03:23 UTC (or by hand from the Actions tab) and
 fails when a source that should work does not. Sources that refuse requests
 at times (Wikimedia search, SVG Repo, flaticon-web) only show as warnings.
-Providers that need a key are included once the deployment has one.
+Providers that need a key or are off by default are included once the
+deployment has them ready.
 
 ## Previews
 

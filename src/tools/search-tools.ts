@@ -37,11 +37,11 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
   }
 
   // [design-mcp-server] Upstream searched Iconify only; on this root the
-  // icon tool also queries Flaticon (when configured) and the keyless but
-  // experimental flaticon-web.
+  // icon tool also queries Flaticon (when configured) and flaticon-web
+  // (when turned on).
   server.tool(
     "search_icons",
-    "Search for icons from 200,000+ icons across 150+ icon sets (Iconify), plus Flaticon when configured (official API, or the experimental keyless flaticon-web provider). Returns SVG/PNG icons with their ID and license info. Perfect for finding UI icons, app icons, and symbols.",
+    "Search for icons from 200,000+ icons across 150+ icon sets (Iconify), plus Flaticon when configured. Returns SVG/PNG icons with their ID and license info. Perfect for finding UI icons, app icons, and symbols.",
     {
       query: querySchema.describe("Search term for icons (e.g. 'settings gear', 'home', 'user avatar')"),
       limit: limitSchema(10),
@@ -87,11 +87,11 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
   );
 
   // [design-mcp-server] Upstream searched SVG Repo only; on this root
-  // Wikimedia Commons (official API, stable) is searched alongside it.
-  // SVG Repo itself is experimental — see the provider's note.
+  // Wikimedia Commons (official API) is the source; SVG Repo is searched
+  // alongside it when turned on.
   server.tool(
     "search_vectors",
-    "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API) and SVG Repo (experimental, undocumented endpoint). Returns downloadable SVG files with their ID and license information.",
+    "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API). Returns downloadable SVG files with their ID and license information.",
     {
       query: querySchema.describe("Search term (e.g. 'arrow', 'chart graph', 'phone mobile')"),
       limit: limitSchema(15),

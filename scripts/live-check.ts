@@ -106,18 +106,18 @@ const CHECKS: Check[] = [
     unreliable: "Commons search is often too busy",
     run: () => searchId("search_vectors", "wikimedia", "bicycle"),
   },
+];
+
+/** By provider name, and run only where the deployment has that provider ready. */
+const WHEN_READY: Check[] = [
+  { name: "flaticon", run: () => searchId("search_icons", "flaticon", "home") },
+  { name: "pexels", run: () => searchAndOpen("search_stock_photos", "pexels", "mountain") },
+  { name: "unsplash", run: () => searchAndOpen("search_stock_photos", "unsplash", "mountain") },
+  { name: "pixabay", run: () => searchAndOpen("search_stock_photos", "pixabay", "mountain") },
+  { name: "logo-dev", run: () => searchAndOpen("search_logos", "logo-dev", "stripe.com") },
   { name: "svgrepo", unreliable: "no official API", run: () => searchId("search_vectors", "svgrepo", "bicycle") },
   { name: "flaticon-web", unreliable: "blocks bots", run: () => searchId("search_icons", "flaticon-web", "home") },
 ];
-
-/** Providers that need a key are checked once the deployment has one. */
-const KEYED: Partial<Record<string, () => Promise<string>>> = {
-  flaticon: () => searchId("search_icons", "flaticon", "home"),
-  pexels: () => searchAndOpen("search_stock_photos", "pexels", "mountain"),
-  unsplash: () => searchAndOpen("search_stock_photos", "unsplash", "mountain"),
-  pixabay: () => searchAndOpen("search_stock_photos", "pixabay", "mountain"),
-  "logo-dev": () => searchAndOpen("search_logos", "logo-dev", "stripe.com"),
-};
 
 /** Once more after a pause, so a single hiccup does not raise an alarm. */
 async function runCheck({ name, unreliable, run }: Check) {
@@ -136,12 +136,9 @@ async function runCheck({ name, unreliable, run }: Check) {
 const { providers } = (await (await get(`${ORIGIN}/api/providers`)).json()) as {
   providers: { name: string; available: boolean }[];
 };
-const keyed = providers.flatMap(({ name, available }) => {
-  const run = KEYED[name];
-  return available && run !== undefined ? [{ name, run }] : [];
-});
+const ready = new Set(providers.filter((p) => p.available).map((p) => p.name));
 
-const results = await Promise.all([...CHECKS, ...keyed].map(runCheck));
+const results = await Promise.all([...CHECKS, ...WHEN_READY.filter((c) => ready.has(c.name))].map(runCheck));
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 200);
 const report = [

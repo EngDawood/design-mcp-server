@@ -44,7 +44,7 @@ export const TOOLS: ToolDoc[] = [
     name: "search_vectors",
     group: "cross-provider",
     description:
-      "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API) and SVG Repo (experimental, undocumented endpoint). Returns downloadable SVG files with their ID and license information.",
+      "Search for SVG vectors and illustrations from Wikimedia Commons (open-licensed, official API). Returns downloadable SVG files with their ID and license information.",
     params: [
       { name: "query", type: "string", required: true, description: "Search term (e.g. 'arrow', 'chart graph', 'phone mobile')" },
       { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 15)" },

@@ -20,18 +20,9 @@ export function loadConfig(env: ProviderEnv): ProviderConfig {
     logoDevToken: env.LOGO_DEV_TOKEN,
     logoDevSecretKey: env.LOGO_DEV_SECRET_KEY,
     flaticonApiKey: env.FLATICON_API_KEY,
+    experimentalProviders: (env.EXPERIMENTAL_PROVIDERS ?? "")
+      .split(",")
+      .map((name) => name.trim().toLowerCase())
+      .filter(Boolean),
   };
-}
-
-/**
- * Checks which providers are available based on config.
- */
-export function getAvailableProviders(config: ProviderConfig): string[] {
-  const available: string[] = ["iconify", "svgrepo", "openmoji", "wikimedia", "storyset"];
-  if (config.flaticonApiKey) available.push("flaticon");
-  if (config.pexelsApiKey) available.push("pexels");
-  if (config.unsplashApiKey) available.push("unsplash");
-  if (config.pixabayApiKey) available.push("pixabay");
-  if (config.logoDevToken) available.push("logo-dev");
-  return available;
 }
