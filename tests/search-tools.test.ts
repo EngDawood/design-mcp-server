@@ -122,4 +122,23 @@ describe("get_asset", () => {
     expect(isError).toBe(true);
     expect(text).toContain('"pexels" does not support lookup by ID');
   });
+
+  test("an unconfigured provider is named as such, not as a missing asset", async () => {
+    const client = await connect([
+      stubProvider("pexels", () => [], { available: false, getById: async () => null }),
+    ]);
+    const { text, isError } = await call(client, "get_asset", { id: "pexels:1" });
+    expect(isError).toBe(true);
+    expect(text).toContain('Provider "pexels" is not configured');
+  });
+
+  test("shows the description, where a source names its exact license", async () => {
+    const client = await connect([
+      stubProvider("iconify", () => [], {
+        getById: async (id) => ({ ...asset(id), description: "Lucide icon set (ISC)" }),
+      }),
+    ]);
+    const { text } = await call(client, "get_asset", { id: "iconify:lucide:home" });
+    expect(text).toContain("Description: Lucide icon set (ISC)");
+  });
 });

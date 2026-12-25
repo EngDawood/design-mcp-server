@@ -23,6 +23,9 @@ export function registerGetAssetTool(server: McpServer, providers: Provider[]) {
       if (!provider) {
         return textResult(`Unknown asset ID format: ${id}. Expected format: <provider>:<asset-id>`, true);
       }
+      if (!provider.available) {
+        return textResult(`Provider "${provider.name}" is not configured. See list_providers for setup.`, true);
+      }
       if (!provider.getById) {
         return textResult(
           `Provider "${provider.name}" does not support lookup by ID. Use the links in its search results instead.`,
@@ -51,6 +54,7 @@ export function registerGetAssetTool(server: McpServer, providers: Provider[]) {
       if (asset.downloadUrl) parts.push(`Download: ${asset.downloadUrl}`);
       if (asset.width && asset.height) parts.push(`Dimensions: ${asset.width}x${asset.height}`);
       if (asset.author) parts.push(`Author: ${asset.author}`);
+      if (asset.description) parts.push(`Description: ${asset.description}`);
 
       return textResult(parts.join("\n"));
     },

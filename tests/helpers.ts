@@ -57,3 +57,18 @@ export function failingProvider(name: string, message: string): Provider {
     throw new Error(message);
   });
 }
+
+/**
+ * A fetch that answers from a function and records the URLs it was asked for.
+ * Return a value for a JSON 200, or a Response for anything else.
+ */
+export function fakeFetch(answer: (url: URL, init?: RequestInit) => unknown) {
+  const calls: { url: URL; init?: RequestInit }[] = [];
+  const fetchFn = async (input: string, init?: RequestInit): Promise<Response> => {
+    const url = new URL(input);
+    calls.push({ url, init });
+    const body = answer(url, init);
+    return body instanceof Response ? body : Response.json(body);
+  };
+  return { fetchFn, calls };
+}
