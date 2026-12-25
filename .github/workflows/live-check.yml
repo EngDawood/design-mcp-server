@@ -1,0 +1,26 @@
+name: Live check
+
+# Once a day: ask the deployed server for real assets, so a source that
+# changed or shut down is noticed. A failed run makes GitHub notify the
+# owner; sources known to be unreliable only show as warnings in the
+# summary. Read-only: it needs no secrets and changes nothing.
+
+on:
+  schedule:
+    - cron: "23 3 * * *" # 03:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Check the deployed server
+        run: bun scripts/live-check.ts
