@@ -72,3 +72,34 @@ The Wikimedia Commons provider core (`src/providers/wikimedia-core.ts`)
 and the Flaticon provider core (`src/providers/flaticon-core.ts` — API v3
 auth, token cache, download resolution) were written for this project's
 previous root and ported onto the unified seam during the migration.
+
+## Sample icons on the landing page
+
+`src/app/pages/landing-icons.ts` holds twelve icons, copied unchanged through
+[Iconify](https://iconify.design). Each stays under the license of its set:
+
+| Icon | Set | Author | License |
+|---|---|---|---|
+| `lucide:camera` | Lucide | Lucide Contributors | [ISC](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+| `material-symbols:camera-outline` | Material Symbols | Google | [Apache-2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) |
+| `pixelarticons:camera` | Pixelarticons | Gerrit Halfmann | [MIT](https://github.com/halfmage/pixelarticons/blob/master/LICENSE) |
+| `withicons:camera-blueprint` | with icons | Evergrow | [MIT](https://github.com/withevergrow/withicons/blob/main/LICENSE) |
+| `tabler:camera-filled` | Tabler Icons | Paweł Kuna | [MIT](https://github.com/tabler/tabler-icons/blob/master/LICENSE) |
+| `doodle-icons:camera` | Oreo Doodle Icons | Nicole Tang | [MIT](https://github.com/oreo-design/doodle-icons/blob/main/LICENSE) |
+| `duo-icons:camera` | Duoicons | fernandcf | [MIT](https://github.com/fazdiu/duo-icons/blob/master/LICENSE) |
+| `akar-icons:camera` | Akar Icons | Arturo Wibawa | [MIT](https://github.com/artcoholic/akar-icons/blob/master/LICENSE) |
+| `biskit:camera` | Biskit | Nikita Alekseiev | [MIT](https://github.com/alekseevnn/biskit-icons/blob/main/LICENSE) |
+| `andrsrxn:camera` | andrsrxn/icons | Andrés Raxón | [MIT](https://github.com/andrsrxn/icons/blob/main/LICENSE) |
+| `gg:camera` | css.gg | Astrit | [MIT](https://github.com/astrit/css.gg/blob/master/LICENSE) |
+| `mynaui:camera-solid` | Myna UI Icons | Praveen Juge | [MIT](https://github.com/praveenjuge/mynaui-icons/blob/main/LICENSE) |
+
+## Logos on the landing page
+
+`src/app/pages/landing-libraries.ts` holds the logos of libraries this server
+searches, copied unchanged through [Iconify](https://iconify.design). The
+logos are trademarks of their owners and only name the library.
+
+- From [Simple Icons](https://github.com/simple-icons/simple-icons)
+  (CC0-1.0): all but the ones below.
+- From the library's own set: Tabler Icons (MIT), Phosphor (MIT), Remix Icon
+  (Apache-2.0), MingCute (Apache-2.0), Iconoir (MIT).

@@ -1,12 +1,14 @@
 /**
- * The frame of every page: head, sidebar and security headers. The dashboard
- * fills its <main> in the browser (public/js/main.js); the docs and the
- * playground come with theirs filled in.
+ * What every page shares: head, security headers and, except on the landing
+ * page, the sidebar. The dashboard fills its <main> in the browser
+ * (public/js/main.js); the other pages come with theirs filled in.
  *
  * Every dynamic value put into a page MUST pass through `esc`: provider
  * metadata and the deployment origin are not ours.
  */
 import { SERVER_NAME, VERSION } from "../constants.js";
+
+export const REPO_URL = "https://github.com/EngDawood/design-mcp-server";
 
 export function esc(value: string): string {
   return value
@@ -23,16 +25,16 @@ interface MenuItem {
   icon: string;
 }
 
-/** The one menu of the site. The dashboard's pages are the ones in main.js, named by the hash. */
+/** The one menu of the app. The dashboard's pages are the ones in main.js, named by the hash. */
 const MENU: { title: string; items: MenuItem[] }[] = [
   {
     title: "Dashboard",
     items: [
-      { path: "/#/usage", label: "Usage", icon: "M4 20h16M7 16v-5M12 16V5M17 16V9" },
-      { path: "/#/keys", label: "API keys", icon: "M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16.500 6.500l3 3" },
-      { path: "/#/sources", label: "Sources", icon: "M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5" },
-      { path: "/#/connect", label: "Connect", icon: "M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4" },
-      { path: "/#/settings", label: "Settings", icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4" },
+      { path: "/dashboard#/usage", label: "Usage", icon: "M4 20h16M7 16v-5M12 16V5M17 16V9" },
+      { path: "/dashboard#/keys", label: "API keys", icon: "M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16.500 6.500l3 3" },
+      { path: "/dashboard#/sources", label: "Sources", icon: "M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5" },
+      { path: "/dashboard#/connect", label: "Connect", icon: "M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4" },
+      { path: "/dashboard#/settings", label: "Settings", icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4" },
     ],
   },
   {
@@ -62,29 +64,18 @@ export interface Page {
   path: string;
   title?: string;
   body: string;
-  /** Its own script in public/js/. */
+  /** "none": the body is all of the page. Otherwise it goes beside the menu. */
+  frame?: "none";
+  /** Its own script in public/js/, and its own stylesheet in public/. */
   script?: string;
+  styles?: string;
   /** The one other site its script and images may reach. */
   reaches?: string;
 }
 
-export function pageResponse({ path, title, body, script, reaches }: Page): Response {
-  const other = reaches ? ` ${reaches}` : "";
+function besideMenu(path: string, body: string): string {
   const name = esc(SERVER_NAME);
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>${title ? `${esc(title)} · ` : ""}${name}</title>
-<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/app/styles.css">
-<script src="/app/js/theme.js"></script>
-<script type="module" src="/app/js/shell.js"></script>
-${script ? `<script type="module" src="/app/js/${script}"></script>\n` : ""}</head>
-<body>
-<div class="shell">
+  return `<div class="shell">
 <div class="topbar"><button class="icon-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">${icon("M4 6h16M4 12h16M4 18h16")}</button>${name}</div>
 <aside class="sidebar" id="sidebar">
 <a class="brand" href="/"><img src="/app/icon.svg" alt="" width="24" height="24">${name}</a>
@@ -96,7 +87,26 @@ ${script ? `<script type="module" src="/app/js/${script}"></script>\n` : ""}</he
 </div>
 </aside>
 <main>${body}</main>
-</div>
+</div>`;
+}
+
+export function pageResponse({ path, title, body, frame, script, styles, reaches }: Page): Response {
+  const other = reaches ? ` ${reaches}` : "";
+  const name = esc(SERVER_NAME);
+  const content = frame === "none" ? body : besideMenu(path, body);
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>${title ? `${esc(title)} · ` : ""}${name}</title>
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/styles.css">
+${styles ? `<link rel="stylesheet" href="/app/${styles}">\n` : ""}<script src="/app/js/theme.js"></script>
+${frame === "none" ? "" : `<script type="module" src="/app/js/shell.js"></script>\n`}${script ? `<script type="module" src="/app/js/${script}"></script>\n` : ""}</head>
+<body>
+${content}
 <div id="toasts" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

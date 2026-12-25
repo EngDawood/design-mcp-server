@@ -1,0 +1,102 @@
+/* The landing page. Colors, buttons and code blocks come from styles.css. */
+body { --pick: #d0246a; font-size: 16px; line-height: 1.55; }
+.site-head, .landing, .site-foot { max-width: 1200px; margin: 0 auto; padding-inline: 32px; }
+.site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.site-head .brand { padding: 0; }
+.site-head nav { display: flex; align-items: center; gap: 24px; font-size: 15px; }
+.site-head nav a:not(.btn), .site-foot a { color: var(--muted); text-decoration: none; }
+.site-head nav a:not(.btn):hover, .site-foot a:hover { color: var(--text); text-decoration: underline; }
+
+.landing { display: block; padding-block: 56px 96px; }
+.landing > section + section { margin-top: 112px; }
+.landing h2 { font-size: 28px; letter-spacing: -.02em; line-height: 1.2; }
+.landing h3 { font-size: 16px; }
+.landing .btn { font-size: 15px; }
+
+.hero { display: grid; grid-template-columns: 7fr 5fr; align-items: end; gap: 24px 64px; }
+.hero h1 { max-width: 15ch; font-size: clamp(36px, 5.2vw, 64px); font-weight: 650; letter-spacing: -.035em; line-height: 1.03; text-wrap: balance; }
+.hero > div { display: grid; gap: 20px; padding-bottom: 6px; }
+.hero p { color: var(--muted); font-size: 17px; }
+.hero .btn { min-height: 44px; padding-inline: 18px; }
+
+/* The sample: the icon on the 24-unit grid it was drawn on, and what to change about it */
+.landing > .sample { display: grid; grid-template-columns: 1fr 1fr; margin-top: 56px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.sample svg { display: block; width: 100%; height: 100%; }
+.stage { display: grid; place-items: center; align-self: stretch; padding: 32px; border-inline-end: 1px solid var(--border); color: var(--pick); }
+.stage svg { width: min(100%, 480px); height: auto; aspect-ratio: 1;
+  background: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: calc(100% / 24) calc(100% / 24); box-shadow: inset -1px -1px var(--border); }
+.picker { display: grid; align-content: space-between; gap: 20px; min-width: 0; padding: 24px; }
+.sample fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sample label { position: relative; display: block; cursor: pointer; }
+.sample input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sheet { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.sheet label { padding: 22%; border-radius: 8px; aspect-ratio: 1; }
+.sheet label:hover { background: var(--hover); }
+.sheet label:has(:checked) { background: var(--raised); color: var(--pick); }
+.colors { display: flex; gap: 6px; }
+.colors label { width: 36px; height: 36px; padding: 6px; border: 2px solid transparent; border-radius: 50%; }
+.colors label:has(:checked) { border-color: var(--text); }
+.sample label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.call { display: grid; gap: 8px; font-size: 14px; }
+.call > p { color: var(--muted); }
+
+/* The strip runs from edge to edge of the window; `clip` keeps that from adding a scrollbar */
+body { overflow-x: clip; }
+.libraries-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.strip { display: flex; margin: 16px calc(50% - 50vw) 0; overflow: hidden; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.strip ul { display: flex; flex: none; margin: 0; padding: 0; list-style: none; animation: pass 70s linear infinite; }
+.strip li { display: flex; align-items: center; gap: 12px; padding: 12px 28px; color: var(--muted); font-size: 18px; font-weight: 500; white-space: nowrap; }
+.strip svg { width: 30px; height: 30px; }
+.strip:hover ul, .strip.still ul { animation-play-state: paused; }
+@keyframes pass { to { transform: translateX(-100%); } }
+/* Nothing moves: the whole list, once */
+@media (prefers-reduced-motion: reduce) {
+  #hold, .strip ul[aria-hidden] { display: none; }
+  .strip { margin-inline: 0; mask: none; }
+  .strip ul { flex: 1; flex-wrap: wrap; animation: none; }
+  .strip li { padding: 10px 32px 10px 0; }
+}
+
+.kinds { list-style: none; margin: 24px 0 20px; padding: 0; border-top: 1px solid var(--border); }
+.kinds li { display: grid; grid-template-columns: 140px minmax(0, 1.2fr) minmax(0, 1fr) 180px; align-items: baseline; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.kinds h3 { font-size: 18px; }
+.kinds code { justify-self: end; font-size: 13px; }
+.kinds .from { font-size: 14px; }
+.kinds [data-ready="false"] h3, .kinds [data-ready="false"] > p { color: var(--muted); }
+
+.split { display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: 24px 64px; }
+.split p { margin-top: 14px; }
+.landing pre { font-size: 13px; line-height: 1.6; }
+.landing mark { background: color-mix(in srgb, var(--pick) 16%, transparent); color: inherit; }
+
+#connect > p { margin-top: 10px; }
+.clients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; margin-top: 28px; }
+.clients > :last-child { grid-area: 1 / 2 / 3 / 3; }
+
+.site-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; width: calc(100% - 64px); max-width: 1136px; padding: 24px 0 40px; border-top: 1px solid var(--border); font-size: 14px; }
+.site-foot p:first-child { display: flex; gap: 24px; }
+.site-foot .muted a { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .hero, .landing > .sample, .split, .clients { grid-template-columns: minmax(0, 1fr); }
+  .clients > :last-child { grid-area: auto; }
+  .stage { border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .stage svg { width: min(100%, 320px); }
+  .kinds li { grid-template-columns: minmax(0, 1fr) auto; }
+  .kinds li > p { grid-column: 1 / -1; }
+  .kinds li > code { grid-area: 1 / 2; }
+}
+@media (max-width: 560px) {
+  .site-head, .landing { padding-inline: 16px; }
+  .site-foot { width: calc(100% - 32px); }
+  .site-head .brand { font-size: 0; }
+  .site-head nav { gap: 16px; }
+  .landing { padding-block: 32px 64px; }
+  .landing > section + section { margin-top: 72px; }
+  .landing > .sample { margin-top: 36px; }
+  .stage { padding: 20px; }
+  .picker { padding: 16px; }
+  .sheet { grid-template-columns: repeat(4, 1fr); }
+  .colors label { width: 44px; height: 44px; padding: 8px; }
+}

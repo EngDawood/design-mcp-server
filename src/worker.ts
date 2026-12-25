@@ -3,13 +3,13 @@
  * Streamable HTTP, plus small REST endpoints for quick checks.
  *
  * Routes:
- *   GET  /                  The dashboard (src/app/) — or service info
+ *   GET  /                  The landing page (src/app/) — or service info
  *                           (JSON, incl. providers) when JSON is asked for
  *   GET  /health            Health check (JSON)
  *   ALL  /mcp               MCP Streamable HTTP endpoint (stateless)
  *   GET  /api/providers     Registered providers + availability (JSON)
  *   GET  /f/…               Files a provider serves itself (PROVIDER_ROUTES)
- *   GET  /playground, /docs, /docs/providers, /docs/tools
+ *   GET  /dashboard, /playground, /docs, /docs/providers, /docs/tools
  *                           The other pages of the web app (src/app/)
  *        /app/…             The web app's files, login and API
  *

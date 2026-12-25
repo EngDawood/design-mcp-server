@@ -18,7 +18,7 @@ export const go = (hash) => { if (location.hash === hash) render(); else locatio
 /** Marks the page in the menu; none while logged out. */
 function mark(page) {
   for (const a of document.querySelectorAll("#sidebar nav a")) {
-    if (a.getAttribute("href") === `/#/${page}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.getAttribute("href") === `/dashboard#/${page}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
 }
 

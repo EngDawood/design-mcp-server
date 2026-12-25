@@ -1,5 +1,5 @@
 /**
- * The web app: the dashboard (login, API keys, usage, the state of the
+ * The web app: the landing page, the dashboard (login, API keys, usage, the state of the
  * sources), the docs and the playground, behind two functions that
  * src/worker.ts calls.
  *
@@ -20,8 +20,10 @@
 import { handleApi } from "./api.js";
 import { handleAuth, isManager } from "./auth.js";
 import { type Background, errorMessage, HttpError, json, type WorkerEnv } from "./env.js";
+import { keyRequired } from "./metering.js";
 import { dashboardPage } from "./pages/dashboard.js";
 import { docsPage } from "./pages/docs.js";
+import { landingPage } from "./pages/landing.js";
 import { playgroundPage } from "./pages/playground.js";
 import { providersPage } from "./pages/providers.js";
 import { toolsPage } from "./pages/tools.js";
@@ -38,7 +40,9 @@ function wantsJson(request: Request): boolean {
 function servePage(request: Request, env: WorkerEnv, path: string, origin: string): Response | null {
   switch (path) {
     case "":
-      return wantsJson(request) ? null : pageResponse(dashboardPage());
+      return wantsJson(request) ? null : pageResponse(landingPage(env, origin, keyRequired(env)));
+    case "/dashboard":
+      return pageResponse(dashboardPage());
     case "/docs":
       return pageResponse(docsPage(origin));
     case "/docs/providers":
@@ -53,7 +57,7 @@ function servePage(request: Request, env: WorkerEnv, path: string, origin: strin
     case "/tools":
       return movedTo("/docs/tools");
     case "/app":
-      return movedTo("/");
+      return movedTo("/dashboard");
     default:
       return null;
   }
