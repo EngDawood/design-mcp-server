@@ -25,6 +25,8 @@ src/
   types.ts               THE SEAM: unified Asset, SearchParams, Provider interface
   utils/
     cache.ts             LRU cache (from asset-finder-mcp)
+    color.ts             colorFamily — any hex to a shared color name
+    fetch.ts             FetchDeps — the injectable fetch providers share
     license-filter.ts    License / format / color filters
     normalize.ts         AI-friendly result formatting
   tools/                 Cross-provider tools (from asset-finder-mcp, adapted)

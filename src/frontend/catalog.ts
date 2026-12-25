@@ -60,7 +60,7 @@ export const TOOLS: ToolDoc[] = [
     params: [
       { name: "query", type: "string", required: true, description: "Search term (e.g. 'mountain landscape', 'office workspace', 'team meeting')" },
       { name: "limit", type: "number (int, 1-100)", required: false, description: "Max results per provider (default 10)" },
-      { name: "color", type: "string", required: false, description: "Filter by hex color (e.g. '#3498db' or '3498db')" },
+      { name: "color", type: "string", required: false, description: "Filter by color: a hex color (e.g. '#3498db') or a name (red, orange, yellow, green, teal, blue, purple, pink, brown, black, gray, white)" },
       { name: "license", type: "string", required: false, description: "Filter by license (case-insensitive): mit, cc0, cc-by, cc-by-sa, cc-by-nc, free-for-commercial, personal-only" },
     ],
     example: '{ "query": "office workspace", "limit": 10 }',

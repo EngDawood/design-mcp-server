@@ -5,10 +5,10 @@
  * search runs lives in ./provider-search.ts.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
 import type { Provider } from "../types.js";
 import {
   PROVIDERS_BY_TYPE,
+  colorSchema,
   licenseSchema,
   limitSchema,
   querySchema,
@@ -75,7 +75,7 @@ export function registerSearchTools(server: McpServer, providers: Provider[]) {
     {
       query: querySchema.describe("Search term (e.g. 'mountain landscape', 'office workspace', 'team meeting')"),
       limit: limitSchema(10),
-      color: z.string().optional().describe("Filter by hex color (e.g. '#3498db' or '3498db')"),
+      color: colorSchema,
       license: licenseSchema,
     },
     (search) =>

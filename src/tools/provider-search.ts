@@ -10,6 +10,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { AssetType, LicenseType, Provider, SearchResult } from "../types.js";
+import { COLOR_FAMILIES, colorFamily } from "../utils/color.js";
 import { filterByLicense } from "../utils/license-filter.js";
 import { formatSearchResultsForAI } from "../utils/normalize.js";
 
@@ -56,6 +57,14 @@ export const licenseSchema = z
   .describe(
     `Filter by license: ${LICENSES.join(", ")}. free-for-commercial also matches mit, cc0 and cc-by`,
   );
+
+const COLOR_HELP = `a hex color (e.g. '#3498db') or one of ${COLOR_FAMILIES.join(", ")}`;
+
+export const colorSchema = z
+  .string()
+  .refine((c) => colorFamily(c) !== null, `Expected ${COLOR_HELP}`)
+  .optional()
+  .describe(`Filter by color: ${COLOR_HELP}. Sources that only know color names get the nearest one`);
 
 export interface ProviderSearch {
   query: string;
