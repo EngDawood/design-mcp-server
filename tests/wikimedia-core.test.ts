@@ -143,3 +143,13 @@ describe("wikimedia core — getAsset", () => {
     expect(await getAsset("File:Nope.svg", { fetchFn })).toBeNull();
   });
 });
+
+test("an API error inside a 200 response is an error, not an empty result", async () => {
+  // Verbatim from commons.wikimedia.org under load.
+  const fetchFn = async () =>
+    Response.json({
+      error: { code: "cirrussearch-too-busy-error", info: "Search is currently too busy. Please try again later." },
+      servedby: "mw-api-ext.codfw.main",
+    });
+  await expect(searchAssets("arrow", { fetchFn })).rejects.toThrow("Search is currently too busy");
+});

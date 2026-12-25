@@ -71,7 +71,12 @@ async function queryApi(
   }
   const data = (await response.json()) as {
     query?: { pages?: CommonsPage[] };
+    error?: { code?: string; info?: string };
   };
+  // MediaWiki reports its own errors, such as a busy search, with HTTP 200.
+  if (data.error) {
+    throw new Error(`Wikimedia Commons API error: ${data.error.info ?? data.error.code ?? "unknown"}`);
+  }
   return data.query?.pages ?? [];
 }
 

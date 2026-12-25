@@ -11,13 +11,22 @@ import { IconifyProvider } from "./iconify.js";
 import { SVGRepoProvider } from "./svgrepo.js";
 import { OpenMojiProvider } from "./openmoji.js";
 import { WikimediaProvider } from "./wikimedia.js";
-import { StorysetProvider } from "./storyset.js";
+import { StorysetProvider, serveRecolored } from "./storyset.js";
+import { RECOLOR_PATH } from "./storyset-core.js";
 import { FlaticonProvider } from "./flaticon.js";
 import { FlaticonWebProvider } from "./flaticon-web.js";
 import { PexelsProvider } from "./pexels.js";
 import { UnsplashProvider } from "./unsplash.js";
 import { PixabayProvider } from "./pixabay.js";
 import { LogoDevProvider } from "./logo-dev.js";
+
+/**
+ * Files a provider serves itself, by exact path. The Worker only routes to
+ * these; it knows nothing about what is behind them.
+ */
+export const PROVIDER_ROUTES: Record<string, (url: URL) => Promise<Response>> = {
+  [RECOLOR_PATH]: serveRecolored,
+};
 
 export function createProviders(config: ProviderConfig): Provider[] {
   return [

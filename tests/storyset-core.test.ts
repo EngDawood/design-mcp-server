@@ -86,9 +86,10 @@ describe("searchResultToAsset", () => {
     });
 
     expect(asset).toEqual({
-      id: "storyset:developer-activity",
+      id: "storyset:developer-activity/amico",
       type: "illustration",
       title: "Developer activity",
+      description: "amico style",
       url: "https://stories.freepiklabs.com/storage/11961/Developer-activity_Mesa-de-trabajo-1.svg",
       previewUrl:
         "https://stories.freepiklabs.com/storage/11961/Developer-activity_Mesa-de-trabajo-1.svg",
@@ -163,6 +164,20 @@ describe("recolor", () => {
     expect(svg).toContain('fill="#000000"');
     expect(stats).toEqual({ "#ffffff": 1 });
   });
+
+  test("references that look like hex colors are left alone", () => {
+    const svg = `<use href="#abc"/><path fill="url(#fade12)" stroke="#abc"/><path fill="url('#abc')"/>`;
+    expect(applyRecolor(svg, { "#abc": "#000" }).svg).toBe(
+      `<use href="#abc"/><path fill="url(#fade12)" stroke="#000000"/><path fill="url('#abc')"/>`,
+    );
+  });
+
+  test.each([{ "#fff": "notahex" }, { white: "#fff" }, { "#ffff": "#000" }, {}])(
+    "%p is refused",
+    (mapping) => {
+      expect(() => applyRecolor(SVG_FIXTURE, mapping as Record<string, string>)).toThrow("hex color");
+    },
+  );
 
   test("recolorSvg recolors raw markup and returns it inline", async () => {
     const result = await recolorSvg(SVG_FIXTURE, { "#455a64": "#1a237e" });

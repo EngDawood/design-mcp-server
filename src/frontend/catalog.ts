@@ -144,7 +144,7 @@ export const TOOLS: ToolDoc[] = [
     name: "storyset_download",
     group: "storyset-native",
     description:
-      "Resolve an asset URL and return its metadata plus a ready-to-use `url` (filename, byte size, content type). Optional `recolor` map rewrites hex colors inside an SVG.",
+      "Resolve an asset URL and return its metadata plus a ready-to-use `url` (filename, byte size, content type). Optional `recolor` map rewrites hex colors inside an SVG; `url` then links to the recolored file.",
     params: [
       { name: "asset_url", type: "string", required: true, description: "Direct asset URL from stories.freepiklabs.com (svg/png)" },
       { name: "recolor", type: "record<string, string>", required: false, description: "Optional SVG-only color remap, e.g. {'#BA68C8': '#2196F3'}. Ignored for PNG." },
@@ -167,7 +167,7 @@ export const TOOLS: ToolDoc[] = [
     name: "storyset_recolor_svg",
     group: "storyset-native",
     description:
-      "Recolor an SVG and return per-color replacement counts, plus a regeneration `url` when the source is a URL and the deployment origin is configured. Use `storyset_extract_palette` first to see colors.",
+      "Recolor an SVG and return per-color replacement counts, plus a `url` to the recolored file when the source is a URL. Use `storyset_extract_palette` first to see colors.",
     params: [
       { name: "source", type: "string", required: true, description: "SVG asset URL (stories.freepiklabs.com) or raw SVG markup" },
       { name: "mapping", type: "record<string, string>", required: true, description: "Color remap, e.g. {'#BA68C8': '#2196F3'}. Hex 3-digit or 6-digit, case insensitive." },

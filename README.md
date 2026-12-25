@@ -103,7 +103,9 @@ Tool results follow each tool's convention: cross-provider tools return
 AI-formatted text — each result with the `ID` that `get_asset` accepts,
 each failed provider named, and an error result only when every provider
 searched failed; Storyset's tools return JSON payloads, with failures
-as error results carrying `{ "error": string }`.
+as error results carrying `{ "error": string }`. A recolored Storyset file is
+linked as `/f/recolor.svg?src=…&map=…` on this deployment, which rebuilds it
+on request (`PROVIDER_ROUTES` in `src/providers/registry.ts`).
 
 ## Develop
 

@@ -21,6 +21,6 @@
   // - PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, PIXABAY_API_KEY (stock photos)
   // - LOGO_DEV_TOKEN, and optionally LOGO_DEV_SECRET_KEY (Logo.dev provider)
   // Plain vars (wrangler vars, not secrets):
-  // - PUBLIC_ORIGIN (optional; lets Storyset recolor results link back to
-  //   a regeneration URL on this deployment)
+  // - PUBLIC_ORIGIN (optional; origin used in links to recolored Storyset
+  //   files, defaults to the origin of the request)
 }

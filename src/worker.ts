@@ -8,6 +8,7 @@
  *   GET  /health            Health check (JSON)
  *   ALL  /mcp               MCP Streamable HTTP endpoint (stateless)
  *   GET  /api/providers     Registered providers + availability (JSON)
+ *   GET  /f/…               Files a provider serves itself (PROVIDER_ROUTES)
  *   GET  /providers, /tools, /playground, /docs
  *                           HTML frontend pages (src/frontend/)
  *
@@ -22,6 +23,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { SERVER_NAME, VERSION } from "./constants.js";
 import { handleFrontend } from "./frontend/index.js";
+import { PROVIDER_ROUTES } from "./providers/registry.js";
 import { buildProviders, createDesignServer } from "./server.js";
 import type { ProviderEnv } from "./types.js";
 
@@ -90,7 +92,8 @@ export default {
     }
 
     if (path === "/mcp") {
-      const server = createDesignServer(env);
+      // Tools that link to files served here need to know where "here" is.
+      const server = createDesignServer({ ...env, PUBLIC_ORIGIN: env.PUBLIC_ORIGIN || url.origin });
       const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined, // stateless
         enableJsonResponse: true,
@@ -102,6 +105,11 @@ export default {
 
     if (path === "/api/providers") {
       return json({ providers: providerSummaries(env) });
+    }
+
+    const providerRoute = PROVIDER_ROUTES[path];
+    if (providerRoute && (request.method === "GET" || request.method === "HEAD")) {
+      return withCors(await providerRoute(url));
     }
 
     return json({ error: "Not found", routes: ["/", "/health", "/mcp", "/api/providers"] }, 404);
