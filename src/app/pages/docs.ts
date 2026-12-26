@@ -6,9 +6,7 @@
  * GitHub repo URL comes from package.json's repository field.
  */
 import { SERVER_NAME } from "../../constants.js";
-import { esc, type Page, pageHead } from "../shell.js";
-
-const REPO_URL = "https://github.com/EngDawood/design-mcp-server";
+import { esc, type Page, pageHead, REPO_URL } from "../shell.js";
 
 const SECRETS: { env: string; provider: string }[] = [
   { env: "FLATICON_API_KEY", provider: "flaticon" },
@@ -68,7 +66,7 @@ page.</p>
 
 <h2>API keys</h2>
 <p>The owner of the server creates API keys in the
-<a href="/">Dashboard</a>. Send one as
+<a href="/dashboard">Dashboard</a>. Send one as
 <code>Authorization: Bearer &lt;key&gt;</code>, or as
 <code>?token=&lt;key&gt;</code> from a client that only takes a URL. A key is
 optional unless the variable <code>REQUIRE_API_KEY</code> is on; a call
@@ -107,7 +105,7 @@ requests from servers. To turn them on, set the variable
   every provider, per request, from the request's config.</li>
   <li><code>src/tools/</code> — cross-provider tools that dispatch through
   the seam only; the core never reaches into a provider's internals.</li>
-  <li><code>src/app/</code> — this web app: the dashboard (login, API keys,
+  <li><code>src/app/</code> — this web app: the landing page, the dashboard (login, API keys,
   usage and the state of the sources; its data is one SQLite Durable Object),
   these docs and the playground, behind <code>handleApp</code> and
   <code>withApiKeys</code>.</li>

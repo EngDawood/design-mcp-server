@@ -51,9 +51,9 @@ src/
     unsplash.ts          Unsplash (from asset-finder-mcp)
     pixabay.ts           Pixabay (from asset-finder-mcp)
     logo-dev.ts          Logo.dev (from asset-finder-mcp)
-  app/                   The web app: dashboard, docs and playground (see Web app)
+  app/                   The web app: landing page, dashboard, docs and playground (see Web app)
     index.ts             handleApp + withApiKeys — all that worker.ts knows of it
-    shell.ts             The frame of every page: sidebar, security headers
+    shell.ts             What every page shares: head, sidebar, security headers
     pages/               The pages
     catalog.ts           The tools as the docs show them
     store.ts             All the dashboard's data, in one SQLite Durable Object
@@ -134,7 +134,7 @@ can run code (scripts, event handlers, embedded HTML).
 
 ## Dashboard
 
-The home page, `/`, shows and manages the running server:
+`/dashboard` shows and manages the running server:
 
 | Page | What it does |
 |---|---|
@@ -250,7 +250,7 @@ asset-finder shape won; the mapping for anyone diffing old payloads:
 
 ## Web app
 
-`src/app/` serves one web app, with one menu on every page, behind
+`src/app/` serves one web app, with one menu on every page but the landing page, behind
 `handleApp(request, env, ctx)`. That function returns `null` for every path
 that is not its own, so the JSON routes (`/health`, `/api/providers`), `/mcp`
 and the 404 are untouched by it. There is no build step and nothing is loaded
@@ -258,7 +258,8 @@ from other sites, except the playground's calls to Iconify.
 
 | Route | Page |
 |---|---|
-| `/` | The [Dashboard](#dashboard), behind a login (`Accept: application/json` still gets the JSON service info) |
+| `/` | Landing: a sample of what the tools return, what this deployment can find, and how to connect (`Accept: application/json` still gets the JSON service info) |
+| `/dashboard` | The [Dashboard](#dashboard), behind a login |
 | `/docs` | Guide: connecting a client, the `wrangler secret put` list from `src/config.ts`, architecture, adding a provider |
 | `/docs/providers` | Live provider cards from the registry for the request's env (name, ready/not-configured, description and note where the provider seam exposes them) |
 | `/docs/tools` | The real tool catalog — the cross-provider tools plus Storyset's native tools, with parameters from their zod schemas and an example call each |
